@@ -3,13 +3,10 @@ import { Sunlight } from '../../sunlight'
 
 interface Props {
   id?: string
-  videoId: string
-  videoSrc: string
-  videoLabel: string
   class?: string
 }
 
-const { id, videoId, videoSrc, videoLabel, class: className } = Astro.props
+const { id, class: className } = Astro.props
 ---
 
 <section class:list={['hero-block', className]} id={id}>
@@ -20,24 +17,9 @@ const { id, videoId, videoSrc, videoLabel, class: className } = Astro.props
       <slot />
     </div>
 
-    <figure class="hero-block__media" id={videoId} data-hero-video>
-      <video
-        aria-label={videoLabel}
-        loop
-        muted
-        playsinline
-        preload="auto"
-        src={videoSrc}
-      ></video>
-      <button class="hero-block__toggle" type="button" aria-label="Play video" data-hero-video-toggle hidden>
-        <svg class="hero-block__icon-pause" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M6 4v10M12 4v10"></path>
-        </svg>
-        <svg class="hero-block__icon-play" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 4l8 5-8 5z"></path>
-        </svg>
-      </button>
-    </figure>
+    <div class="hero-block__media">
+      <slot name="media" />
+    </div>
   </div>
 </section>
 
@@ -54,9 +36,11 @@ const { id, videoId, videoSrc, videoLabel, class: className } = Astro.props
     }
 
     .hero-block__body {
+      --hero-block-padding-bottom: 96px;
+
       position: relative;
       display: grid;
-      padding: 48px 0 96px;
+      padding: 48px 0 var(--hero-block-padding-bottom);
       gap: 48px;
     }
 
@@ -68,83 +52,19 @@ const { id, videoId, videoSrc, videoLabel, class: className } = Astro.props
       min-width: 0;
     }
 
-    /*
-     * A square stage holding a portrait phone recording, centred. Once the
-     * video has played for a moment it zooms in from the top, cropping the
-     * keyboard at the bottom. The zoom is a transform, so layout never moves.
-     */
+    /* Media sits on the hero's bottom edge, so a tall image can run off it. */
     .hero-block__media {
-      /* Keep in sync with the video's dimensions. */
-      --hero-video-ratio: 886 / 1920;
-      --hero-video-zoom: 1.45;
-
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1;
-      overflow: hidden;
-      margin: 0;
+      align-self: end;
+      min-width: 0;
+      margin-bottom: calc(-1 * var(--hero-block-padding-bottom));
     }
 
-    video {
-      display: block;
-      width: auto;
-      height: 100%;
-      aspect-ratio: var(--hero-video-ratio);
-      margin-inline: auto;
-      /* Rounds the corners like an iPhone screen; scales together with the zoom. */
-      mask: url('../../../assets/video-mask.svg') center / 100% 100% no-repeat;
-      transform-origin: 50% 0;
-      transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1);
-    }
-
-    .hero-block__media[data-zoomed] video { transform: scale(var(--hero-video-zoom)); }
-
-    .hero-block__toggle {
-      position: absolute;
-      right: 16px;
-      bottom: 16px;
-      display: flex;
-      width: 44px;
-      height: 44px;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      border: 0;
-      border-radius: var(--website-radius-pill);
-      background: var(--website-inverse-control);
-      color: var(--website-inverse-text);
-      cursor: pointer;
-    }
-
-    .hero-block__toggle[hidden] { display: none; }
-    .hero-block__toggle[data-playing] .hero-block__icon-play,
-    .hero-block__toggle:not([data-playing]) .hero-block__icon-pause { display: none; }
-
-    /* On wide screens the video fills the hero's height beside the copy. */
+    /* On wide screens the media sits beside the copy. */
     @media (min-width: 1200px) {
-      .hero-block__copy { max-width: 540px; }
-
-      .hero-block__media {
-        position: absolute;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        width: auto;
-        aspect-ratio: 1;
+      .hero-block__body {
+        grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+        align-items: center;
       }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      video { transition: none; }
     }
   }
 </style>
-
-<script>
-  import { initializeHeroVideos } from './hero-video'
-
-  const cleanupHeroVideos = initializeHeroVideos()
-  window.addEventListener('pagehide', (event) => {
-    if (!event.persisted) cleanupHeroVideos()
-  }, { once: true })
-</script>

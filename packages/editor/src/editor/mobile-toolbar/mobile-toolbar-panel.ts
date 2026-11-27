@@ -2,7 +2,6 @@ import { ViewPlugin, type Panel, type ViewUpdate } from "@codemirror/view";
 import { EditorView } from "@codemirror/view";
 
 import { createIconButton } from '@compio/web-ui';
-import { isMobileDevice } from '@compio/web-ui';
 import { bindFocusPreservingButton } from '@compio/web-ui';
 
 import { ToggleToolbar } from "../effects"; 
@@ -16,6 +15,8 @@ export type MobileToolbarOptions = {
     portalContainer?: HTMLElement;
     onVisibilityChange?: (visible: boolean) => void;
     onPanelElementChange?: (panel: HTMLElement | null) => void;
+    /** Keep the toolbar open whether or not the editor has focus. */
+    pinned?: boolean;
 };
 
 
@@ -102,6 +103,7 @@ export function createHelpPanel(
 
     const buttons: HTMLButtonElement[] = [];
     const dispatch = (operation: OperationDef) => {
+        if (view.state.readOnly) return;
         if (operation.insert) {
             const result = toggleInlineFormat(view.state, operation.insert);
             if (!result.ok) {
@@ -251,12 +253,16 @@ export function notifyMobileToolbarVisibility(
     listener?.(visible);
 }
 
-export function helpPanel(options: false | MobileToolbarOptions = {}) {
+/**
+ * The touch toolbar. `enabled` says whether the editor uses the touch layout;
+ * see `mobileLayout`.
+ */
+export function helpPanel(options: false | MobileToolbarOptions, enabled: boolean) {
     if (options === false) return [];
-    if (!isMobileDevice()) return [];
+    if (!enabled) return [];
 
     let panelElement: HTMLElement | null = null;
-    const panelState = createHelpPanelState(view => {
+    const panelState = createHelpPanelState(Boolean(options.pinned), view => {
         return createHelpPanel(view, options.portalContainer, panel => {
             panelElement = panel;
             options.onPanelElementChange?.(panel);
@@ -265,7 +271,7 @@ export function helpPanel(options: false | MobileToolbarOptions = {}) {
 
     return [
         panelState,
-        helpPanelFocusSync(panelState),
+        options.pinned ? [] : helpPanelFocusSync(panelState),
         helpPanelViewPlugin(
             panelState,
             () => panelElement,

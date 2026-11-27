@@ -22,6 +22,8 @@ import { compioHighlightStyle } from './language-tools/compio-syntax-highlight-t
 import { hackSafariTouchSelection } from './safari-selection-hack'
 import { calcBindingFold } from './folding/line-fold'
 import { ratesStore as defaultRatesStore, type RatesStore } from '@compio/calculator'
+import { isMobileDevice } from '@compio/web-ui'
+import { mobileLayout } from './mobile-layout'
 
 export type CreateEditorOptions = {
   parent: HTMLElement
@@ -30,9 +32,19 @@ export type CreateEditorOptions = {
   extraExtensions?: Extension[]
   ratesStore?: RatesStore
   placeholder?: string
+  /** Use the touch layout. Defaults to detecting a mobile device. */
+  mobile?: boolean
+  /** Show the document without letting it be edited or focused. */
+  readOnly?: boolean
+  /** Suggest units, currencies and variables while typing. Defaults to true. */
+  autocomplete?: boolean
+  /** Underline syntax errors. Defaults to true. */
+  lint?: boolean
   mobileToolbar?: false | {
     portalContainer?: HTMLElement
     onVisibilityChange?: (visible: boolean) => void
+    /** Keep the toolbar open whether or not the editor has focus. */
+    pinned?: boolean
   }
 }
 
@@ -52,6 +64,10 @@ export function createEditor({
   extraExtensions = [],
   ratesStore = defaultRatesStore,
   placeholder: placeholderText = 'Write a formula or variable',
+  mobile = isMobileDevice(),
+  readOnly = false,
+  autocomplete = true,
+  lint = true,
   mobileToolbar = {},
 }: CreateEditorOptions): EditorInstance {
   let currentIsDark = isDark
@@ -85,12 +101,16 @@ export function createEditor({
       }
 
   const buildExtensions = (dark: boolean): Extension[] => [
+    mobileLayout.of(mobile),
+    readOnly ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : [],
     basicSetup(),
     compio(),
-    autocompletion({
-      maxRenderedOptions: 20,
-      override: [unitCompletionSource, variableCompletionSource],
-    }),
+    autocomplete
+      ? autocompletion({
+          maxRenderedOptions: 20,
+          override: [unitCompletionSource, variableCompletionSource],
+        })
+      : [],
     hackSafariTouchSelection,
     formatOnType(),
     renameVariableReferences(),
@@ -102,10 +122,10 @@ export function createEditor({
     functionArgsTooltip(),
     variableHoverTooltip,
     syntaxHighlighting(compioHighlightStyle),
-    helpPanel(toolbarExtensions),
+    helpPanel(toolbarExtensions, mobile),
     placeholder(placeholderText),
     createEditorTheme(dark),
-    calcSyntaxLinter,
+    lint ? calcSyntaxLinter : [],
     // safariFocusScrollFix(),
     // emptyLineGutter,
     ...extraExtensions,
@@ -117,6 +137,9 @@ export function createEditor({
     parent,
     state: EditorState.create({ doc, extensions }),
   })
+  // CodeMirror makes its scroller focusable so clicks keep focus in the editor.
+  // A read-only editor should not take focus at all.
+  if (readOnly) view.scrollDOM.removeAttribute('tabindex')
 
   return {
     view,

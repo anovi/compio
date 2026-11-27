@@ -11,7 +11,7 @@ import {
   type ViewUpdate,
 } from '@codemirror/view'
 import { CalcValue } from '@compio/calculator'
-import { isMobileDevice } from '@compio/web-ui'
+import { isMobileLayout } from '../mobile-layout'
 import { calcResultHoverTooltip } from './result-tooltip'
 import { copyTextToClipboard } from '../clipboard'
 import { formatResult } from './result-format'
@@ -65,7 +65,7 @@ class ResultWidget extends WidgetType {
       let open = false;
       const activate = (e: Event) => {
         e.preventDefault();
-        if (isMobileDevice()) {
+        if (isMobileLayout(view.state)) {
           if (open) {
             view.dispatch({
               effects: closeHoverTooltip(calcResultHoverTooltip)
@@ -98,6 +98,7 @@ class ResultWidget extends WidgetType {
   }
 
   #focusLine(view: EditorView, dom: HTMLSpanElement) {
+    if (view.state.readOnly) return;
     const pos = view.posAtDOM(dom);
     view.dispatch({
       selection: { anchor: pos }

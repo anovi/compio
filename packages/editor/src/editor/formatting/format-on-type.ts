@@ -8,7 +8,7 @@ import {
 } from '@codemirror/state';
 import { syntaxTree } from '@codemirror/language';
 
-import { isMobileDevice } from '@compio/web-ui';
+import { isMobileLayout } from '../mobile-layout';
 import { formatTextLine } from '../editor-commands';
 
 /** Marks transactions produced by format-on-type so filters do not recurse. */
@@ -29,7 +29,7 @@ function linesTouchedByChanges(tr: Transaction): number[] {
 function formatOnTypeFilter(tr: Transaction): TransactionSpec | readonly TransactionSpec[] {
 	if (!tr.docChanged) return tr;
 	if (tr.annotation(formatOnTypeAnnotation)) return tr;
-	if (!isMobileDevice()) return tr;
+	if (!isMobileLayout(tr.startState)) return tr;
 	if (tr.isUserEvent('input.paste')) return tr;
 	if (!tr.isUserEvent('input') && !tr.isUserEvent('delete')) return tr;
 

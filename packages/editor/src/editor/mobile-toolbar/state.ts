@@ -105,9 +105,9 @@ export const SuggestionsStateField = StateField.define<OperationDef[]>({
 /**
  * Keeps the state of the panel state: if the panel is open.
  */
-export function createHelpPanelState(createPanel: PanelConstructor) {
+export function createHelpPanelState(initiallyOpen: boolean, createPanel: PanelConstructor) {
     return StateField.define<boolean>({
-        create: () => false,
+        create: () => initiallyOpen,
         update(value, tr) {
             for (const effect of tr.effects) {
                 if (effect.is(ToggleToolbar)) return effect.value;

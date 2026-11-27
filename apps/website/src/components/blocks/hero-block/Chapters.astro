@@ -1,28 +1,26 @@
 ---
 export interface Chapter {
   title: string
-  /** Start time in the video, in seconds. */
-  start: number
 }
 
 interface Props {
-  /** `id` of the hero video these chapters control. */
-  videoId: string
+  /** `id` of the demo these chapters control. Its script sets the active chapter and its progress. */
+  demoId: string
   chapters: Chapter[]
   label?: string
 }
 
-const { videoId, chapters, label = 'Jump to a part of the video' } = Astro.props
+const { demoId, chapters, label = 'Choose an example' } = Astro.props
 ---
 
-<div class="hero-chapters" role="group" aria-label={label} data-hero-chapters={videoId}>
+<div class="hero-chapters" role="group" aria-label={label} data-hero-chapters={demoId}>
   {chapters.map((chapter, index) => (
     <button
       class="hero-chapters__item"
       type="button"
-      aria-controls={videoId}
+      aria-controls={demoId}
       aria-current={index === 0 ? 'true' : undefined}
-      data-start={chapter.start}
+      data-scene={index}
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <circle class="hero-chapters__track" cx="12" cy="12" r="9" />

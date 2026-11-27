@@ -2,13 +2,20 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+const device = vi.hoisted(() => ({ mobile: true }))
+
 vi.mock('@compio/web-ui', async importOriginal => {
   const actual = await importOriginal<typeof import('@compio/web-ui')>()
-  return { ...actual, isMobileDevice: () => true }
+  return { ...actual, isMobileDevice: () => device.mobile }
 })
+
+import { startCompletion } from '@codemirror/autocomplete'
+import { diagnosticCount, forceLinting } from '@codemirror/lint'
 
 import { createEditor } from './create-editor'
 import { ToggleToolbar } from './effects'
+import { isMobileLayout } from './mobile-layout'
+import { fakeCursor } from './fake-cursor'
 
 class ResizeObserverStub {
   observe() {}
@@ -31,6 +38,7 @@ function rect(): DOMRect {
 }
 
 beforeEach(() => {
+  device.mobile = true
   document.body.replaceChildren()
   vi.stubGlobal('ResizeObserver', ResizeObserverStub)
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
@@ -129,5 +137,96 @@ describe('createEditor DOM integration', () => {
     expect(portal.querySelector('.cm-suggestions-panel')).toBeNull()
     expect(removeEventListener).toHaveBeenCalledWith('resize', expect.any(Function))
     expect(onVisibilityChange).toHaveBeenLastCalledWith(false)
+  })
+
+  it('forces the touch layout with a pinned toolbar on a desktop browser', () => {
+    device.mobile = false
+    const host = document.createElement('div')
+    document.body.append(host)
+
+    const editor = createEditor({
+      parent: host,
+      doc: '2 + 2',
+      mobile: true,
+      mobileToolbar: { pinned: true },
+    })
+
+    expect(isMobileLayout(editor.view.state)).toBe(true)
+    expect(editor.view.hasFocus).toBe(false)
+    expect(host.querySelector('.cm-panels-bottom .cm-suggestions-panel')).not.toBeNull()
+
+    editor.destroy()
+  })
+
+  it('keeps the desktop layout on a phone when the host opts out', () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+
+    const editor = createEditor({ parent: host, doc: '', mobile: false })
+    editor.view.dispatch({ effects: ToggleToolbar.of(true) })
+
+    expect(isMobileLayout(editor.view.state)).toBe(false)
+    expect(host.querySelector('.cm-suggestions-panel')).toBeNull()
+
+    editor.destroy()
+  })
+
+  it('adds a fake cursor layer without focusing the editor', () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const editor = createEditor({ parent: host, doc: '2 + 2', extraExtensions: [fakeCursor()] })
+    const layer = host.querySelector('.cm-fakeCursorLayer')
+
+    expect(layer).not.toBeNull()
+    expect(editor.view.hasFocus).toBe(false)
+
+    editor.destroy()
+  })
+
+  it('shows a read-only document that cannot be focused or edited from the toolbar', () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const editor = createEditor({
+      parent: host,
+      doc: '2 + 2',
+      readOnly: true,
+      mobile: true,
+      mobileToolbar: { pinned: true },
+    })
+
+    expect(editor.view.state.readOnly).toBe(true)
+    // Browsers do not focus non-editable content without a tab index.
+    expect(editor.view.contentDOM.getAttribute('contenteditable')).toBe('false')
+    expect(editor.view.contentDOM.hasAttribute('tabindex')).toBe(false)
+    expect(editor.view.scrollDOM.hasAttribute('tabindex')).toBe(false)
+
+    host.querySelector<HTMLButtonElement>('.cm-suggestions-panel [data-operation]')?.click()
+    expect(editor.getDocument()).toBe('2 + 2')
+
+    // The host can still change the document itself.
+    editor.view.dispatch({ changes: { from: 5, insert: ' * 3' } })
+    expect(editor.getDocument()).toBe('2 + 2 * 3')
+
+    editor.destroy()
+  })
+
+  it('turns autocompletion and linting off on request', async () => {
+    const enabledHost = document.createElement('div')
+    const disabledHost = document.createElement('div')
+    document.body.append(enabledHost, disabledHost)
+    const enabled = createEditor({ parent: enabledHost, doc: '5 km + 2 kg' })
+    const disabled = createEditor({ parent: disabledHost, doc: '5 km + 2 kg', autocomplete: false, lint: false })
+
+    expect(startCompletion(enabled.view)).toBe(true)
+    expect(startCompletion(disabled.view)).toBe(false)
+
+    forceLinting(enabled.view)
+    forceLinting(disabled.view)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(diagnosticCount(enabled.view.state)).toBeGreaterThan(0)
+    expect(diagnosticCount(disabled.view.state)).toBe(0)
+
+    enabled.destroy()
+    disabled.destroy()
   })
 })

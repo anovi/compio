@@ -1,0 +1,215 @@
+---
+import type { PhoneDemoScene } from './phone-demo'
+
+/**
+ * A phone running the Compio app in its touch layout: a read-only editor that
+ * types each scene by itself. It never takes focus, so the page scrolls freely
+ * over it.
+ */
+interface Props {
+  id: string
+  scenes: PhoneDemoScene[]
+  label: string
+  /** Show only the top two-thirds of the phone, as if cut off by the section's bottom edge. */
+  cropped?: boolean
+  class?: string
+}
+
+const { id, scenes, label, cropped = false, class: className } = Astro.props
+---
+
+<figure
+  class:list={['phone-demo', { 'phone-demo--cropped': cropped }, className]}
+  id={id}
+  data-phone-demo
+  data-scenes={JSON.stringify(scenes)}
+>
+  <div class="phone-demo__frame">
+    <div class="phone-demo__device">
+      <div class="phone-demo__screen">
+        <div class="phone-demo__status" aria-hidden="true">
+          <span class="phone-demo__time">9:41</span>
+          <span class="phone-demo__indicators">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor">
+              <rect x="0" y="7" width="3" height="4" rx="1" />
+              <rect x="4.5" y="5" width="3" height="6" rx="1" />
+              <rect x="9" y="2.5" width="3" height="8.5" rx="1" />
+              <rect x="13.5" y="0" width="3" height="11" rx="1" />
+            </svg>
+            <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+              <rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="currentColor" opacity="0.4" />
+              <rect x="2" y="2" width="18" height="8" rx="2" fill="currentColor" />
+              <path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity="0.4" />
+            </svg>
+          </span>
+        </div>
+
+        <div class="phone-demo__controls" aria-hidden="true" data-phone-demo-controls></div>
+
+        <div class="phone-demo__editor" data-phone-demo-editor aria-label={label}>
+          <pre class="phone-demo__fallback">{scenes[0]?.document}</pre>
+        </div>
+
+        {/* Placeholder until the keyboard artwork is ready. */}
+        <div class="phone-demo__keyboard" aria-hidden="true">
+          <span>Keyboard</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<style>
+  @layer components {
+    .phone-demo {
+      /* Proportions of a 390 × 844 pt phone screen. */
+      --phone-demo-width: 340px;
+      --phone-demo-bezel: 10px;
+      --phone-demo-radius: 52px;
+
+      /* The frame sizes the phone from the space this figure gets. */
+      container-type: inline-size;
+      margin: 0;
+    }
+
+    .phone-demo__frame {
+      --phone-demo-device-width: min(var(--phone-demo-width), 100cqi);
+
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-demo--cropped { --phone-demo-width: 420px; }
+
+    /*
+     * Keeps the top two-thirds of the phone. Its height is the screen's
+     * 390 × 844 proportion plus both bezels. Clipping only the bottom edge
+     * leaves the shadow intact at the top and sides.
+     */
+    .phone-demo--cropped .phone-demo__frame {
+      height: calc(
+        ((var(--phone-demo-device-width) - 2 * var(--phone-demo-bezel)) * 844 / 390 + 2 * var(--phone-demo-bezel))
+        * 2 / 3
+      );
+      align-items: flex-start;
+      clip-path: inset(-120px -120px 0);
+    }
+
+    .phone-demo__device {
+      flex: none;
+      width: var(--phone-demo-device-width);
+      padding: var(--phone-demo-bezel);
+      border-radius: var(--phone-demo-radius);
+      background: #1b1712;
+      box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 14%),
+        0 32px 80px -24px rgb(0 0 0 / 55%);
+    }
+
+    .phone-demo__screen {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      aspect-ratio: 390 / 844;
+      border-radius: calc(var(--phone-demo-radius) - var(--phone-demo-bezel));
+      background: var(--brand-color-background);
+      color: var(--brand-color-text-primary);
+    }
+
+    .phone-demo__status {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+      padding: 6px 26px 0 34px;
+      font-family: var(--website-font-sans);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .phone-demo__indicators {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Mirrors the app's top panel: documents and new on the left, tools on the right. */
+    .phone-demo__controls {
+      display: flex;
+      flex: none;
+      align-items: center;
+      height: 48px;
+      padding: 0 6px;
+      border-bottom: 1px solid var(--brand-color-border-1);
+      color: var(--brand-color-icon);
+    }
+
+    .phone-demo__controls :global(.phone-demo__control) {
+      display: flex;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phone-demo__controls :global(.phone-demo__control--end) { margin-left: auto; }
+
+    .phone-demo__controls :global(.phone-demo__control svg) {
+      display: block;
+      width: 28px;
+      height: 28px;
+    }
+
+    .phone-demo__editor {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .phone-demo__editor :global(.cm-editor) {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .phone-demo__fallback {
+      margin: 0;
+      padding: 12px 18px;
+      overflow: hidden;
+      font-family: var(--brand-font-mono);
+      font-size: 16px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .phone-demo__keyboard {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      height: 34%;
+      background: var(--brand-color-surface-2);
+      color: var(--brand-color-text-secondary);
+      font-family: var(--website-font-sans);
+      font-size: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .phone-demo {
+        --phone-demo-bezel: 8px;
+        --phone-demo-radius: 46px;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { initializePhoneDemos } from './phone-demo'
+
+  const cleanupPhoneDemos = initializePhoneDemos()
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) cleanupPhoneDemos()
+  }, { once: true })
+</script>

@@ -1,4 +1,5 @@
 export * from './create-editor';
+export * from './fake-cursor';
 export * from './clipboard';
 export * from './values-field';
 export * from './result';

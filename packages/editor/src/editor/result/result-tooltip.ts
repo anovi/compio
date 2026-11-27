@@ -8,7 +8,7 @@ import {
 } from '@codemirror/view'
 
 import type { CalcValue } from '@compio/calculator'
-import { isMobileDevice } from '@compio/web-ui'
+import { isMobileLayout } from '../mobile-layout'
 import { copyTextToClipboard } from '../clipboard'
 import { buildCalcTooltipContentDom } from './result-tooltip-dom'
 import { formatResult, getResultTooltipContent } from './result-format'
@@ -68,7 +68,8 @@ function buildMobileActionsDom(
     if (!view.hasFocus) view.focus()
   })
 
-  actions.append(copyBtn, editBtn)
+  actions.append(copyBtn)
+  if (!view.state.readOnly) actions.append(editBtn)
   return actions
 }
 
@@ -81,7 +82,7 @@ function buildTooltipDom(
   const wrap = document.createElement('div')
   wrap.className = 'cm-calc-result-tooltip-wrap'
   wrap.appendChild(buildCalcTooltipContentDom(content))
-  if (isMobileDevice()) {
+  if (isMobileLayout(view.state)) {
     wrap.appendChild(buildMobileActionsDom(view, anchorPos, value))
   }
   return wrap
