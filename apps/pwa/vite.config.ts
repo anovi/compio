@@ -24,6 +24,9 @@ export default defineConfig({
     exclude: ['@compio/calculator', '@compio/editor', '@compio/web-ui'],
   },
   server: {
+    // Listen on all interfaces so devices on the same network can open the
+    // dev server by this machine's IP address.
+    host: true,
     allowedHosts: ["cramp-shrapnel-encircle.ngrok-free.dev"]
   },
   test: {

@@ -84,14 +84,38 @@ export function getResultTooltipContent(value: CalcValue): ResultTooltipContent 
     return content
 }
 
+export type ResultParts = {
+    /** Displayed number, e.g. `1 234.5`, or `NaN`. */
+    number: string
+    unit?: string
+}
+
+/** Displayed number and unit of a result, kept apart so they can be rendered separately. */
+export function formatResultParts(value: CalcValue): ResultParts {
+    const n = value.result;
+    if (n == null || n.isNaN()) return { number: 'NaN' };
+    const number = formatNumber(n, decimalPlacesForValue(value));
+    return value.unit ? { number, unit: value.unit } : { number };
+}
+
+/**
+ * Formats `n` with exactly `fractionDigits` decimals, switching to scientific
+ * notation where `Decimal#toString` (and so a displayed result) would, e.g.
+ * `1 234.50` or `1.50e+30`. Never expands a huge number into all its digits.
+ */
+export function formatNumberFixed(n: Decimal, fractionDigits: number): string {
+    if (!n.isFinite()) return n.toString();
+    // Only large magnitudes: rounding keeps tiny numbers short (`0.00`), as results do.
+    if (n.e > 0 && n.toString().includes('e')) {
+        return n.toExponential(fractionDigits, Decimal.ROUND_HALF_UP);
+    }
+    return addThousandsSeparators(n.toFixed(fractionDigits, Decimal.ROUND_HALF_UP));
+}
+
 /** Formatted numeric result and unit suffix, e.g. `26.5` or `1.234 usd`. */
 export function formatResult(value: CalcValue): string {
-    const n = value.result;
-    if (n == null || n.isNaN()) return 'NaN';
-
-    const formatted = formatNumber(n, decimalPlacesForValue(value));
-    // const formatted = n.toDecimalPlaces(6).toString();
-    return value.unit ? `${formatted} ${value.unit}` : formatted;
+    const { number, unit } = formatResultParts(value);
+    return unit ? `${number} ${unit}` : number;
 }
 
 /** Display suffix after source text, e.g. `= 26` or `= 1.5 usd`. */

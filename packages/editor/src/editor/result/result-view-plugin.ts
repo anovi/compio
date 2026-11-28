@@ -14,24 +14,32 @@ import { CalcValue } from '@compio/calculator'
 import { isMobileLayout } from '../mobile-layout'
 import { calcResultHoverTooltip } from './result-tooltip'
 import { copyTextToClipboard } from '../clipboard'
-import { formatResult } from './result-format'
+import { formatResult, formatResultParts } from './result-format'
+import { countTo, setCounter, stopCounter } from './result-counter'
 import { calcRangesField, getCalcRanges, getRatesStore } from '../values-field'
 import { parsePairKey } from '@compio/calculator'
 import { CurrencyRateUpdated } from '../effects'
+
+/** Value currently rendered by a pill; event handlers read it so reused DOM stays current. */
+const pillValues = new WeakMap<HTMLElement, CalcValue>()
 
 /**
  * Inline widget rendering a calculation result next to its source range.
  *
  * Equality is based on the displayed value (and binding name, when present),
  * so the underlying DOM node is reused across transactions whenever the
- * result is unchanged.
+ * result is unchanged. When the result changes, `updateDOM` patches the
+ * existing pill and counts its number to the new value.
  */
 class ResultWidget extends WidgetType {
   readonly value: CalcValue
+  /** Play the appear animation the first time this widget is drawn. */
+  #enter: boolean
 
-  constructor(value: CalcValue) {
+  constructor(value: CalcValue, enter = false) {
     super();
     this.value = value;
+    this.#enter = enter;
   }
 
   eq(other: ResultWidget): boolean {
@@ -61,7 +69,22 @@ class ResultWidget extends WidgetType {
       pill.title = this.value.error;
     } else {
       pill.className = 'cm-calc-result__pill';
-      pill.textContent = `${formatResult(this.value)}`;
+      const number = document.createElement('span');
+      number.className = 'cm-calc-result__number';
+      const unit = document.createElement('span');
+      unit.className = 'cm-calc-result__unit';
+      pill.append(number, unit);
+      this.#render(pill, false);
+
+      if (this.#enter) {
+        // Only once: a widget redrawn after scrolling back into view stays still.
+        this.#enter = false;
+        pill.classList.add('cm-calc-result__pill--enter');
+        pill.addEventListener('animationend', () => {
+          pill.classList.remove('cm-calc-result__pill--enter');
+        }, { once: true });
+      }
+
       let open = false;
       const activate = (e: Event) => {
         e.preventDefault();
@@ -82,7 +105,8 @@ class ResultWidget extends WidgetType {
           open = true;
           return;
         }
-        this.#copyResult(() => this.#focusLine(view, pill));
+        const value = pillValues.get(pill);
+        if (value) copyResult(value, () => focusLine(view, pill));
       };
       pill.addEventListener('touchend', activate);
       pill.addEventListener('click', activate);
@@ -92,26 +116,50 @@ class ResultWidget extends WidgetType {
     return wrap;
   }
 
-  
+  /** Reuses the pill for a changed result: the unit swaps at once, the number counts. */
+  updateDOM(dom: HTMLElement): boolean {
+    if (this.value.error != null) return false;
+    const pill = dom.querySelector<HTMLElement>('.cm-calc-result__pill');
+    if (pill == null || pill.classList.contains('cm-calc-result__pill--error')) return false;
+    this.#render(pill, true);
+    return true;
+  }
+
+  destroy(dom: HTMLElement): void {
+    const number = dom.querySelector<HTMLElement>('.cm-calc-result__number');
+    if (number) stopCounter(number);
+  }
+
   ignoreEvent(): boolean {
     return true;
   }
 
-  #focusLine(view: EditorView, dom: HTMLSpanElement) {
-    if (view.state.readOnly) return;
-    const pos = view.posAtDOM(dom);
-    view.dispatch({
-      selection: { anchor: pos }
-    });
-    if (!view.hasFocus) view.focus();
+  #render(pill: HTMLElement, animate: boolean): void {
+    const number = pill.querySelector<HTMLElement>('.cm-calc-result__number')!;
+    const unit = pill.querySelector<HTMLElement>('.cm-calc-result__unit')!;
+    const parts = formatResultParts(this.value);
+    const result = this.value.result ?? null;
+    pillValues.set(pill, this.value);
+    unit.textContent = parts.unit ? ` ${parts.unit}` : '';
+    if (animate) countTo(number, result, parts.number);
+    else setCounter(number, result, parts.number);
   }
+}
 
-  #copyResult(cb?: () => void): void {
-    if (this.value.error != null) return;
-    const res = copyTextToClipboard(formatResult(this.value));
-    if (cb) cb();
-    res.clear();
-  }
+function focusLine(view: EditorView, dom: HTMLSpanElement) {
+  if (view.state.readOnly) return;
+  const pos = view.posAtDOM(dom);
+  view.dispatch({
+    selection: { anchor: pos }
+  });
+  if (!view.hasFocus) view.focus();
+}
+
+function copyResult(value: CalcValue, cb?: () => void): void {
+  if (value.error != null) return;
+  const res = copyTextToClipboard(formatResult(value));
+  if (cb) cb();
+  res.clear();
 }
 
 /**
@@ -119,8 +167,12 @@ class ResultWidget extends WidgetType {
  * at the end of the line each value occupies. The grammar's `lineEnd` token
  * is part of the value's range, so we anchor at `doc.lineAt(from).to` to land
  * BEFORE the trailing newline (or at EOF for the last row).
+ *
+ * `previous` holds the last decorations mapped onto this document. A result on
+ * a line that had none there is new and plays the appear animation; without
+ * `previous` (the first build) nothing animates.
  */
-function buildDecorations(view: EditorView): DecorationSet {
+function buildDecorations(view: EditorView, previous?: DecorationSet): DecorationSet {
   const set = getCalcRanges(view.state);
   if (set.size === 0) return Decoration.none;
 
@@ -128,14 +180,25 @@ function buildDecorations(view: EditorView): DecorationSet {
   const doc = view.state.doc;
   const cursor = set.iter();
   while (cursor.value !== null) {
-    const lineEnd = doc.lineAt(cursor.from).to;
-    if (!cursor.value.error && !cursor.value.primitive)
+    const line = doc.lineAt(cursor.from);
+    if (!cursor.value.error && !cursor.value.primitive) {
+      let enter = false;
+      if (previous) {
+        enter = true;
+        // `line.to + 1`: pressing Enter at a line's end carries its widget
+        // (side 1) to the start of the new line below.
+        previous.between(line.from, Math.min(line.to + 1, doc.length), () => {
+          enter = false;
+          return false;
+        });
+      }
       widgets.push(
         Decoration.widget({
-          widget: new ResultWidget(cursor.value),
+          widget: new ResultWidget(cursor.value, enter),
           side: 1,
-        }).range(lineEnd),
+        }).range(line.to),
       )
+    }
     cursor.next();
   }
   return Decoration.set(widgets, true);
@@ -168,7 +231,7 @@ export const calcResultsPlugin = ViewPlugin.fromClass(
         })
         .filter((v) => v != null);
       if (before !== after) {
-        this.decorations = buildDecorations(update.view);
+        this.decorations = buildDecorations(update.view, this.decorations.map(update.changes));
       }
     }
 
