@@ -619,3 +619,28 @@ body {
     --tooltip-shadow: 0 0 0 1px rgb(255 255 255 / 90%), 0 0 0 2px rgb(0 0 0 / 12%), var(--shadow-md);
   }
 }
+
+/*=============================================
+=        Discarded sheet (new document)       =
+=============================================*/
+
+@layer components {
+  .discard-sheet-layer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-layer-overlay);
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+  }
+
+  .discard-sheet {
+    background: var(--background);
+    transform-origin: 50% 100%;
+    will-change: transform;
+
+    .cm-scroller {
+      overflow: hidden;
+    }
+  }
+}

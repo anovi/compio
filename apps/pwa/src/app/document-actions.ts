@@ -1,6 +1,7 @@
 import { isMobileDevice } from '@compio/web-ui'
 import type { DrawerDocument } from '../drawer'
 import type { AppContext } from './app-context'
+import { captureDiscardedSheet } from './discard-sheet'
 
 export type DocumentActions = {
   listForDrawer(): Promise<DrawerDocument[]>
@@ -24,10 +25,23 @@ export function createDocumentActions(ctx: AppContext): DocumentActions {
     },
 
     async create() {
-      const doc = await ctx.session.createAndOpenDocument()
-      ctx.ui.editor?.setDocument(doc.content)
+      const editor = ctx.ui.editor
+      const mobile = isMobileDevice()
+      // Mobile only: the old document flies away as a discarded sheet while the
+      // new one is already in place underneath. Blurring hides the keyboard.
+      const sheet = mobile && editor ? captureDiscardedSheet(editor.view) : null
+      if (mobile) editor?.view.contentDOM.blur()
+
+      try {
+        const doc = await ctx.session.createAndOpenDocument()
+        editor?.setDocument(doc.content)
+      } catch (error) {
+        sheet?.remove()
+        throw error
+      }
       ctx.ui.drawer?.close()
-      if (!isMobileDevice()) ctx.ui.editor?.view.focus()
+      sheet?.discard()
+      if (!mobile) editor?.view.focus()
     },
 
     setupHashNavigation() {
