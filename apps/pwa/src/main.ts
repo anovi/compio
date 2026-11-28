@@ -13,6 +13,11 @@ if (!root) {
 
 await mountApp(root)
 
+// Dev-only colour playground, opt-in: open the app with `?hue` in the URL.
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('hue')) {
+  void import('./dev/hue-slider').then(({ mountHueSlider }) => mountHueSlider())
+}
+
 registerSW({ immediate: true })
 mountInstallPromptButton()
 

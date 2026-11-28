@@ -1,0 +1,52 @@
+@layer components {
+  .dev-hue-slider {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    left: 50%;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 75%);
+    color: #fff;
+    font: 12px/1 system-ui, sans-serif;
+    translate: -50% 0;
+    backdrop-filter: blur(8px);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .dev-hue-slider--dragging {
+    cursor: grabbing;
+  }
+
+  @scope (.dev-hue-slider) {
+    .dev-hue-slider__grip {
+      opacity: 0.6;
+      font-size: 14px;
+    }
+
+    input {
+      width: min(40vw, 200px);
+    }
+
+    output {
+      min-width: 5ch;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      padding: 2px 8px;
+      border: 1px solid rgb(255 255 255 / 40%);
+      border-radius: 999px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+  }
+}
