@@ -1,4 +1,4 @@
-@import '@compio/brand/theme.css';
+@layer theme, base, components, utilities;
 
 html,
 body {
@@ -428,144 +428,194 @@ body {
   color: var(--on-accent-secondary)
 }
 
+@layer components {
+  .app-menu-hues {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .app-menu-hues__swatch {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+
+    &::before {
+      content: '';
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--swatch);
+      box-shadow: inset 0 0 0 1px oklch(0.5 0 0 / 0.15);
+    }
+
+    &[aria-checked="true"] {
+      box-shadow: inset 0 0 0 2px var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 1px;
+    }
+  }
+}
+
 /*=============================================
 =                     Theme                   =
 =============================================*/
 
-:root {
-  --main-font: var(--brand-font-sans);
-  --editor-font: var(--brand-font-mono);
+@layer base {
+  :root {
+    font-size: 16px;
+    line-height: 1.5;
+    font-family: var(--main-font);
+  }
+}
 
-  font-size: 16px;
-  line-height: 1.5;
-  font-family: var(--main-font);
+@layer theme {
+  :root {
+    --main-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    --editor-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --z-layer-base: 0;
-  --z-layer-overlay: 900;
-  --z-layer-backdrop: 1000;
-  --z-layer-drawer: 1010;
-  --z-layer-floating: 9999;
+    --z-layer-base: 0;
+    --z-layer-overlay: 900;
+    --z-layer-backdrop: 1000;
+    --z-layer-drawer: 1010;
+    --z-layer-floating: 9999;
 
-  --button-bg: var(--accent);
-  --button-fg: var(--on-accent-primary);
-  --button-hover-bg: color-mix(in oklch, var(--accent) 90%, black);
-  --button-hover-fg: var(--on-accent-primary);
-  --button-active-bg: color-mix(in oklch, var(--accent) 90%, black);
-  --button-active-fg: var(--on-accent-primary);
+    --button-bg: var(--accent);
+    --button-fg: var(--on-accent-primary);
+    --button-hover-bg: color-mix(in oklch, var(--accent) 90%, black);
+    --button-hover-fg: var(--on-accent-primary);
+    --button-active-bg: color-mix(in oklch, var(--accent) 90%, black);
+    --button-active-fg: var(--on-accent-primary);
 
-  --button-secondary-bg: transparent;
-  --button-secondary-fg: var(--text-primary);
-  --button-secondary-hover-bg: color-mix(in oklch, var(--accent) 90%, black);
-  --button-secondary-hover-fg: var(--text-primary);
-  --button-secondary-active-bg: color-mix(in oklch, var(--accent) 90%, black);
-  --button-secondary-active-fg: var(--on-accent-primary);
-  
-  /* Same as in editor styles */
-  --tooltip-bg: var(--surface-1);
-  --tooltip-fg: var(--text-primary);
-  --tooltip-border-color: var(--border-2);
-  --tooltip-section-border-color: var(--tooltip-border-color);
-  --tooltip-shadow: 0 0 0 1px rgb(255 255 255 / 15%), 0 0 0 2px rgb(0 0 0 / 30%), var(--shadow-sm);
+    --button-secondary-bg: transparent;
+    --button-secondary-fg: var(--text-primary);
+    --button-secondary-hover-bg: color-mix(in oklch, var(--accent) 90%, black);
+    --button-secondary-hover-fg: var(--text-primary);
+    --button-secondary-active-bg: color-mix(in oklch, var(--accent) 90%, black);
+    --button-secondary-active-fg: var(--on-accent-primary);
+
+    /* Same as in editor styles */
+    --tooltip-bg: var(--surface-1);
+    --tooltip-fg: var(--text-primary);
+    --tooltip-border-color: var(--border-2);
+    --tooltip-section-border-color: var(--tooltip-border-color);
+    --tooltip-shadow: 0 0 0 1px rgb(255 255 255 / 15%), 0 0 0 2px rgb(0 0 0 / 30%), var(--shadow-sm);
+  }
 }
 
 /* =========================================
    CALC THEME TOKENS
-   Default: Dark
+   One hue (`--compio-hue`, set by the colour switcher) drives both schemes.
+   Lightness and chroma are fixed per role. Default: dark.
 ========================================= */
 
-:root,
-[data-theme="dark"] {
-  color-scheme: dark;
+@layer theme {
+  :root {
+    --hue: var(--compio-hue, 115);
 
-  /* Layout */
-  --side-padding: 18px;
+    --shadow-sm:
+      0 1px 3px rgb(3 7 18 / 8%),
+      0 5px 12px rgb(3 7 18 / 5%),
+      0 12px 27px rgb(3 7 18 / 3%);
+    --shadow-lg:
+      0 0 1px rgb(3 7 18 / 2%),
+      0 2px 4px rgb(3 7 18 / 3%),
+      0 4px 10px rgb(3 7 18 / 5%),
+      0 8px 17px rgb(3 7 18 / 6%),
+      0 12px 27px rgb(3 7 18 / 8%);
+  }
 
-  /* Base */
-  --background: var(--brand-color-background);
+  :root,
+  [data-theme="dark"] {
+    color-scheme: dark;
 
-  --text-primary: var(--brand-color-text-primary);
-  --text-secondary: var(--brand-color-text-secondary);
+    /* Layout */
+    --side-padding: 18px;
 
-  --icon-color: var(--brand-color-icon);
+    /* Base */
+    --background: oklch(0.205 0.012 var(--hue));
 
-  /* Accent */
-  --accent: var(--brand-color-accent);
-  --accent-text: var(--brand-color-accent-text);
+    --text-primary: oklch(0.88 0.012 var(--hue));
+    --text-secondary: oklch(0.64 0.02 var(--hue));
 
-  --on-accent-primary: var(--brand-color-on-accent-primary);
-  --on-accent-secondary: var(--brand-color-on-accent-secondary);
+    --icon-color: oklch(0.72 0.02 var(--hue));
 
-  --accent-b: #674617;
+    /* Accent */
+    --accent: oklch(0.5 0.1 var(--hue));
+    --accent-text: oklch(0.87 0.085 var(--hue));
 
-  --on-accent-b-primary: #ffffff;
-  --on-accent-b-secondary: #ffd394;
+    --on-accent-primary: oklch(0.99 0.005 var(--hue));
+    --on-accent-secondary: oklch(0.9 0.04 var(--hue));
 
-  /* Borders */
-  --border-1: var(--brand-color-border-1);
-  --border-2: var(--brand-color-border-2);
-  --border-3: var(--brand-color-border-3);
+    /* Borders */
+    --border-1: oklch(0.26 0.013 var(--hue));
+    --border-2: oklch(0.3 0.014 var(--hue));
+    --border-3: oklch(0.36 0.016 var(--hue));
 
-  /* Overlays (space-separated channels for rgb(var(--transparent-base) / α)) */
-  --transparent-base: var(--brand-color-transparent-base);
+    /* Overlays (space-separated channels for rgb(var(--transparent-base) / α)) */
+    --transparent-base: 255 255 255;
 
-  /* Surfaces */
-  --surface-1: var(--brand-color-surface-1);
-  --surface-2: var(--brand-color-surface-2);
-  --surface-3: var(--brand-color-surface-3);
+    /* Surfaces */
+    --surface-1: oklch(0.235 0.012 var(--hue));
+    --surface-2: oklch(0.265 0.013 var(--hue));
+    --surface-3: oklch(0.3 0.014 var(--hue));
 
-  --shadow-sm: var(--brand-shadow-sm);
-  --shadow-md: var(--brand-shadow-md);
-  --shadow-lg: var(--brand-shadow-lg);
+    --shadow-md:
+      0 1px 1px rgb(3 7 18 / 22%),
+      0 5px 4px rgb(3 7 18 / 18%),
+      0 12px 9px rgb(3 7 18 / 13%),
+      0 20px 15px rgb(3 7 18 / 9%),
+      0 32px 24px rgb(3 7 18 / 4%);
+  }
 
-  --button-bg: var(--accent);
-  --button-fg: var(--on-accent-primary);
-  --button-hover-bg: color-mix(in oklch, var(--button-bg) 90%, black);
-  --button-hover-fg: var(--on-accent-primary);
-  --button-active-bg: color-mix(in oklch, var(--button-bg) 90%, black);
-  --button-active-fg: var(--on-accent-primary);
+  [data-theme="light"] {
+    color-scheme: light;
 
-}
+    --background: oklch(0.985 0.007 var(--hue));
 
-/* =========================================
-   LIGHT THEME
-========================================= */
+    --text-primary: oklch(0.28 0.012 var(--hue));
+    --text-secondary: oklch(0.54 0.018 var(--hue));
 
-[data-theme="light"] {
-  color-scheme: light;
+    --icon-color: oklch(0.46 0.02 var(--hue));
 
-  --background: var(--brand-color-background);
+    --accent: oklch(0.5 0.11 var(--hue));
+    --accent-text: oklch(0.42 0.09 var(--hue));
 
-  --text-primary: var(--brand-color-text-primary);
-  --text-secondary: var(--brand-color-text-secondary);
+    --on-accent-primary: oklch(0.99 0.005 var(--hue));
+    --on-accent-secondary: oklch(0.9 0.04 var(--hue));
 
-  --icon-color: var(--brand-color-icon);
+    --border-1: oklch(0.94 0.01 var(--hue));
+    --border-2: oklch(0.91 0.012 var(--hue));
+    --border-3: oklch(0.86 0.014 var(--hue));
 
-  --accent: var(--brand-color-accent);
-  --accent-text: var(--brand-color-accent-text);
+    --transparent-base: 32 32 0;
 
-  --on-accent-primary: var(--brand-color-on-accent-primary);
-  --on-accent-secondary: var(--brand-color-on-accent-secondary);
+    --surface-1: oklch(0.965 0.008 var(--hue));
+    --surface-2: oklch(0.945 0.009 var(--hue));
+    --surface-3: oklch(0.92 0.01 var(--hue));
 
-  --accent-b: #edfaf8;
+    --shadow-md:
+      0 0 1px rgb(3 7 18 / 8%),
+      0 4px 4px rgb(3 7 18 / 6%),
+      0 11px 9px rgb(3 7 18 / 5%),
+      0 18px 15px rgb(3 7 18 / 3%),
+      0 30px 24px rgb(3 7 18 / 2%);
 
-  --on-accent-b-primary: #024b44;
-  --on-accent-b-secondary: #4192a6;
-
-  --border-1: var(--brand-color-border-1);
-  --border-2: var(--brand-color-border-2);
-  --border-3: var(--brand-color-border-3);
-
-  --transparent-base: var(--brand-color-transparent-base);
-
-  --surface-1: var(--brand-color-surface-1);
-  --surface-2: var(--brand-color-surface-2);
-  --surface-3: var(--brand-color-surface-3);
-
-  --shadow-sm: var(--brand-shadow-sm);
-  --shadow-md: var(--brand-shadow-md);
-  --shadow-lg: var(--brand-shadow-lg);
-  
-  /* Same as in editor styles */
-  --tooltip-bg: var(--surface-2);
-  --tooltip-shadow: 0 0 0 1px rgb(255 255 255 / 90%), 0 0 0 2px rgb(0 0 0 / 12%), var(--shadow-md);
+    /* Same as in editor styles */
+    --tooltip-bg: var(--surface-2);
+    --tooltip-shadow: 0 0 0 1px rgb(255 255 255 / 90%), 0 0 0 2px rgb(0 0 0 / 12%), var(--shadow-md);
+  }
 }

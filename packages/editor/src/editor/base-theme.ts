@@ -81,10 +81,21 @@ const focusTheme = EditorView.theme({
     },
 });
 
+/**
+ * Other occurrences of the selected text (`highlightSelectionMatches`).
+ * A theme, not a base theme, so it outranks CodeMirror's own green defaults.
+ */
+const selectionMatchTheme = EditorView.theme({
+    "& .cm-selectionMatch": {
+        backgroundColor: "var(--editor-selection-match)",
+    },
+});
+
 const editorThemeCompartment = new Compartment()
 
 const staticEditorTheme: Extension[] = [
     focusTheme,
+    selectionMatchTheme,
     panelTheme,
     autocompleteTheme,
 ]

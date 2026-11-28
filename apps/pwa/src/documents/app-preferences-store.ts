@@ -1,5 +1,5 @@
 import { createIndexedDbDocumentStorage, type DocumentStorage } from './storage'
-import type { ColorScheme } from '../theme'
+import { parseHue, type ColorScheme } from '../theme'
 
 export type AppPreferencesStoreDeps = {
   storage?: DocumentStorage
@@ -7,6 +7,7 @@ export type AppPreferencesStoreDeps = {
 
 const HAS_VISITED_META_KEY = 'hasVisited'
 const COLOR_SCHEME_META_KEY = 'colorScheme'
+const HUE_META_KEY = 'hue'
 
 function isColorScheme(value: string | null): value is ColorScheme {
   return value === 'light' || value === 'dark'
@@ -34,5 +35,13 @@ export class AppPreferencesStore {
 
   async setColorScheme(scheme: ColorScheme): Promise<void> {
     await this.storage.setMeta(COLOR_SCHEME_META_KEY, scheme)
+  }
+
+  async getHue(): Promise<number | null> {
+    return parseHue(await this.storage.getMeta(HUE_META_KEY))
+  }
+
+  async setHue(hue: number): Promise<void> {
+    await this.storage.setMeta(HUE_META_KEY, String(hue))
   }
 }

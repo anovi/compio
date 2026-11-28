@@ -6,7 +6,40 @@ import {
   onInstallAvailabilityChange,
   triggerInstallPrompt,
 } from '../pwa'
-import { themeToggleIcon, themeToggleLabel } from '../theme'
+import { HUE_PRESETS, hueSwatchColor, themeToggleIcon, themeToggleLabel } from '../theme'
+
+/** Row of hue swatches; picking one recolours the app and editor in place. */
+function createHueSwitcher(ctx: AppContext): HTMLElement {
+  const row = document.createElement('div')
+  row.className = 'app-menu-hues'
+  row.setAttribute('role', 'group')
+  row.setAttribute('aria-label', 'Colour')
+
+  const buttons = HUE_PRESETS.map((preset) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'app-menu-hues__swatch'
+    button.title = preset.label
+    button.setAttribute('role', 'menuitemradio')
+    button.setAttribute('aria-label', preset.label)
+    button.style.setProperty('--swatch', hueSwatchColor(preset.hue))
+    button.addEventListener('click', () => {
+      ctx.theme.setHue(preset.hue)
+      sync()
+    })
+    return { button, hue: preset.hue }
+  })
+
+  const sync = () => {
+    for (const { button, hue } of buttons) {
+      button.setAttribute('aria-checked', String(hue === ctx.theme.hue))
+    }
+  }
+
+  sync()
+  row.append(...buttons.map(({ button }) => button))
+  return row
+}
 
 function isInstallMenuItemVisible(): boolean {
   return !isStandaloneApp() && isInstallPromptAvailable()
@@ -23,6 +56,7 @@ export function mountAppMenu(trigger: HTMLButtonElement, ctx: AppContext): () =>
         icon: themeToggleIcon(ctx.theme.scheme),
         onClick: () => ctx.theme.toggle(),
       },
+      { kind: 'custom', id: 'hue', render: () => createHueSwitcher(ctx) },
       {
         kind: 'action',
         id: 'install',

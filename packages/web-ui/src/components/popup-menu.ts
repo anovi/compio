@@ -5,6 +5,8 @@ export type PopupMenuItem =
   | { kind: 'action'; label: string; onClick: () => void; hidden?: boolean; id?: string; icon?: IconName }
   | { kind: 'link'; label: string; href: string; hidden?: boolean; id?: string; external?: boolean }
   | { kind: 'separator'; hidden?: boolean }
+  /** Caller-built content (e.g. a row of swatches); handles its own events. */
+  | { kind: 'custom'; render: () => HTMLElement; hidden?: boolean; id?: string }
 
 export type PopupMenuAlign = 'start' | 'end'
 
@@ -67,6 +69,12 @@ function createMenuItem(
     sep.className = `${className}__separator cm-tooltip-section`
     sep.setAttribute('role', 'separator')
     return sep
+  }
+
+  if (entry.kind === 'custom') {
+    const el = entry.render()
+    if (entry.id) el.dataset.popupMenuItemId = entry.id
+    return el
   }
 
   if (entry.kind === 'action') {

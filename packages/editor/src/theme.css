@@ -1,128 +1,171 @@
-.compio-editor,
-.cm-suggestions-panel--portaled {
-  color-scheme: dark;
+@layer theme, base, components, utilities;
 
-  --main-font: var(--brand-font-sans);
-  --editor-font: var(--brand-font-mono);
-  --z-layer-overlay: 900;
+@layer theme {
+  .compio-editor,
+  .cm-suggestions-panel--portaled {
+    color-scheme: dark;
 
-  --background: var(--brand-color-background);
-  --text-primary: var(--brand-color-text-primary);
-  --text-secondary: var(--brand-color-text-secondary);
-  --icon-color: var(--brand-color-icon);
-  --accent: var(--brand-color-accent);
-  --accent-text: var(--brand-color-accent-text);
-  --on-accent-primary: var(--brand-color-on-accent-primary);
-  --on-accent-secondary: var(--brand-color-on-accent-secondary);
-  --border-1: var(--brand-color-border-1);
-  --border-2: var(--brand-color-border-2);
-  --border-3: var(--brand-color-border-3);
-  --transparent-base: var(--brand-color-transparent-base);
-  --surface-1: var(--brand-color-surface-1);
-  --surface-2: var(--brand-color-surface-2);
-  --surface-3: var(--brand-color-surface-3);
+    --main-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    --editor-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --editor-selection: oklch(from var(--editor-operator) calc(l - 0.36) c h / 0.7);
-  --editor-base: #cdcdcd;
-  --editor-heading: var(--editor-base);
-  --editor-comment: rgb(255 255 255 / 67%);
-  --editor-number: #ffffff;
-  --editor-unit: #ffffff;
-  --editor-result: var(--on-accent-primary);
-  --editor-result-bg: color-mix(in oklch, var(--accent) 95%, transparent);
-  --editor-result-stroke: transparent;
-  --editor-operator: #cda4ff;
-  --editor-variable: var(--editor-base);
-  --editor-label: rgb(91, 215, 192);
-  --editor-parenthesis-lvl1: #c6d6d5;
-  --editor-parenthesis-lvl2: #c6d6d5;
-  --editor-parenthesis-lvl3: #c6d6d5;
-  --editor-function: #f8e2ba;
+    /*
+     * One hue drives both schemes. Lightness and chroma are fixed per role, so
+     * every hue keeps the same contrast. Keywords sit opposite the base hue and
+     * functions take a third hue; the selection uses the exact complement (+180°).
+     * Set `--compio-hue` on an ancestor to recolour.
+     */
+    --hue: var(--compio-hue, 115);
+    --keyword-hue: calc(var(--hue) + 175);
+    --function-hue: calc(var(--hue) + 275);
+    --selection-hue: calc(var(--hue) + 180);
+    --z-layer-overlay: 900;
 
-  --shadow-sm: var(--brand-shadow-sm);
-  --shadow-md: var(--brand-shadow-md);
-  --error: red;
-  --lint-error-wave-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='m0 2.5 l2 -1.5 l1 0 l2 1.5 l1 0' stroke='%23FF5876' fill='none' stroke-width='1.2'/%3E%3C/svg%3E");
-  --warning: var(--editor-operator);
-  --warning-subtle-bg: color-mix(in oklch, var(--warning) 12%, transparent);
-  --warning-subtle-border: color-mix(in oklch, var(--warning) 35%, transparent);
+    --background: oklch(0.205 0.012 var(--hue));
+    --text-primary: oklch(0.88 0.012 var(--hue));
+    --text-secondary: oklch(0.64 0.02 var(--hue));
+    --icon-color: oklch(0.72 0.02 var(--hue));
+    --accent: oklch(0.5 0.1 var(--hue));
+    --accent-text: oklch(0.87 0.085 var(--hue));
+    --on-accent-primary: oklch(0.99 0.005 var(--hue));
+    --on-accent-secondary: oklch(0.9 0.04 var(--hue));
+    --border-1: oklch(0.26 0.013 var(--hue));
+    --border-2: oklch(0.3 0.014 var(--hue));
+    --border-3: oklch(0.36 0.016 var(--hue));
+    --transparent-base: 255 255 255;
+    --surface-1: oklch(0.235 0.012 var(--hue));
+    --surface-2: oklch(0.265 0.013 var(--hue));
+    --surface-3: oklch(0.3 0.014 var(--hue));
 
-  --autocomplete-bg: var(--surface-1);
-  --autocomplete-selected-bg: rgb(var(--transparent-base) / 8%);
-  --autocomplete-matched-fg: var(--accent-text);
-  --tooltip-bg: var(--surface-1);
-  --tooltip-fg: var(--text-primary);
-  --tooltip-border-color: var(--border-2);
-  --tooltip-section-border-color: var(--tooltip-border-color);
-  --tooltip-shadow: 0 0 0 1px rgb(255 255 255 / 15%), 0 0 0 2px rgb(0 0 0 / 30%), var(--shadow-sm);
-  --tooltip-arrow-border-color: var(--tooltip-border-color);
-  --tooltip-arrow-fill-color: var(--tooltip-bg);
-  --tooltip-diagnostic-fg: var(--tooltip-fg);
-  --tooltip-diagnostic-error-accent: var(--error);
-  --tooltip-diagnostic-warning-accent: var(--warning);
-  --tooltip-diagnostic-info-accent: var(--text-secondary);
-  --tooltip-diagnostic-hint-accent: var(--accent);
-  --tooltip-diagnostic-source-fg: var(--text-secondary);
+    --editor-selection: oklch(0.39 0.12 var(--selection-hue) / 0.7);
+    --editor-selection-match: oklch(0.6 0.1 var(--hue) / 0.25);
 
-  --button-bg: var(--accent);
-  --button-fg: var(--on-accent-primary);
-  --button-hover-bg: color-mix(in oklch, var(--button-bg) 90%, black);
-  --button-hover-fg: var(--on-accent-primary);
-  --button-active-bg: var(--button-hover-bg);
-  --button-active-fg: var(--button-hover-fg);
-  --button-secondary-bg: transparent;
-  --button-secondary-fg: var(--text-primary);
-  --button-secondary-hover-bg: color-mix(in oklch, var(--accent) 90%, black);
-  --button-secondary-hover-fg: var(--text-primary);
-  --button-secondary-active-bg: var(--button-secondary-hover-bg);
-  --button-secondary-active-fg: var(--on-accent-primary);
-  --main-button-bg: color-mix(in oklch, var(--accent) 82%, black);
-  --main-button-hover-bg: color-mix(in oklch, var(--accent) 72%, black);
-  --result-border-color: var(--editor-result-stroke);
-  --result-hover-border-color: transparent;
-}
+    /* Bottom toolbar: same surface and edge as menus and tooltips. */
+    --toolbar-bg: var(--tooltip-bg);
+    --toolbar-hover-bg: oklch(from var(--toolbar-bg) calc(l + 0.05) c h);
+    --toolbar-active-bg: oklch(from var(--editor-operator) l c h / 0.2);
+    --toolbar-fg: var(--icon-color);
+    --toolbar-border: 0 -1px 0 0 var(--tooltip-ring-inner), 0 -2px 0 0 var(--tooltip-ring-outer);
+    --editor-base: var(--text-primary);
+    --editor-heading: oklch(0.97 0.008 var(--hue));
+    --editor-comment: oklch(0.63 0.025 var(--hue));
+    --editor-number: var(--editor-base);
+    --editor-unit: var(--editor-base);
+    --editor-result: oklch(0.91 0.11 var(--hue));
+    --editor-result-bg: oklch(0.29 0.04 var(--hue));
+    --editor-result-stroke: transparent;
+    --editor-operator: oklch(0.75 0.12 var(--keyword-hue));
+    --editor-variable: oklch(0.8 0.035 var(--hue));
+    --editor-label: oklch(0.87 0.085 var(--hue));
+    --editor-parenthesis-lvl1: var(--text-secondary);
+    --editor-parenthesis-lvl2: var(--text-secondary);
+    --editor-parenthesis-lvl3: var(--text-secondary);
+    --editor-function: oklch(0.8 0.11 var(--function-hue));
 
-.compio-editor[data-compio-theme="light"],
-.cm-suggestions-panel--portaled[data-compio-theme="light"] {
-  color-scheme: light;
+    --shadow-sm:
+      0 1px 3px rgb(3 7 18 / 8%),
+      0 5px 12px rgb(3 7 18 / 5%),
+      0 12px 27px rgb(3 7 18 / 3%);
+    --shadow-md:
+      0 1px 1px rgb(3 7 18 / 22%),
+      0 5px 4px rgb(3 7 18 / 18%),
+      0 12px 9px rgb(3 7 18 / 13%),
+      0 20px 15px rgb(3 7 18 / 9%),
+      0 32px 24px rgb(3 7 18 / 4%);
+    --error: red;
+    --lint-error-wave-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='m0 2.5 l2 -1.5 l1 0 l2 1.5 l1 0' stroke='%23FF5876' fill='none' stroke-width='1.2'/%3E%3C/svg%3E");
+    --warning: var(--editor-operator);
+    --warning-subtle-bg: color-mix(in oklch, var(--warning) 12%, transparent);
+    --warning-subtle-border: color-mix(in oklch, var(--warning) 35%, transparent);
 
-  --background: var(--brand-color-background);
-  --text-primary: var(--brand-color-text-primary);
-  --text-secondary: var(--brand-color-text-secondary);
-  --icon-color: var(--brand-color-icon);
-  --accent: var(--brand-color-accent);
-  --accent-text: var(--brand-color-accent-text);
-  --on-accent-primary: var(--brand-color-on-accent-primary);
-  --on-accent-secondary: var(--brand-color-on-accent-secondary);
-  --border-1: var(--brand-color-border-1);
-  --border-2: var(--brand-color-border-2);
-  --border-3: var(--brand-color-border-3);
-  --transparent-base: var(--brand-color-transparent-base);
-  --surface-1: var(--brand-color-surface-1);
-  --surface-2: var(--brand-color-surface-2);
-  --surface-3: var(--brand-color-surface-3);
+    --autocomplete-bg: var(--surface-1);
+    --autocomplete-selected-bg: rgb(var(--transparent-base) / 8%);
+    --autocomplete-matched-fg: var(--accent-text);
+    --tooltip-bg: var(--surface-1);
+    --tooltip-fg: var(--text-primary);
+    --tooltip-border-color: var(--border-2);
+    --tooltip-section-border-color: var(--tooltip-border-color);
+    --tooltip-ring-inner: rgb(255 255 255 / 15%);
+    --tooltip-ring-outer: rgb(0 0 0 / 30%);
+    --tooltip-shadow: 0 0 0 1px var(--tooltip-ring-inner), 0 0 0 2px var(--tooltip-ring-outer), var(--shadow-sm);
+    --tooltip-arrow-border-color: var(--tooltip-border-color);
+    --tooltip-arrow-fill-color: var(--tooltip-bg);
+    --tooltip-diagnostic-fg: var(--tooltip-fg);
+    --tooltip-diagnostic-error-accent: var(--error);
+    --tooltip-diagnostic-warning-accent: var(--warning);
+    --tooltip-diagnostic-info-accent: var(--text-secondary);
+    --tooltip-diagnostic-hint-accent: var(--accent);
+    --tooltip-diagnostic-source-fg: var(--text-secondary);
 
-  --editor-selection: color-mix(in oklch, var(--editor-operator) 20%, var(--background));
-  --editor-base: #000000;
-  --editor-heading: var(--editor-base);
-  --editor-comment: #67696d;
-  --editor-number: var(--editor-base);
-  --editor-unit: var(--editor-base);
-  --editor-result: var(--on-accent-primary);
-  --editor-result-bg: color-mix(in oklch, var(--accent) 95%, transparent);
-  --editor-result-stroke: transparent;
-  --editor-operator: #8a2aff;
-  --editor-variable: var(--editor-base);
-  --editor-label: var(--accent);
-  --editor-parenthesis-lvl1: #7e7e7e;
-  --editor-parenthesis-lvl2: #7e7e7e;
-  --editor-parenthesis-lvl3: #7e7e7e;
-  --editor-function: #966305;
+    --button-bg: var(--accent);
+    --button-fg: var(--on-accent-primary);
+    --button-hover-bg: color-mix(in oklch, var(--button-bg) 90%, black);
+    --button-hover-fg: var(--on-accent-primary);
+    --button-active-bg: var(--button-hover-bg);
+    --button-active-fg: var(--button-hover-fg);
+    --button-secondary-bg: transparent;
+    --button-secondary-fg: var(--text-primary);
+    --button-secondary-hover-bg: color-mix(in oklch, var(--accent) 90%, black);
+    --button-secondary-hover-fg: var(--text-primary);
+    --button-secondary-active-bg: var(--button-secondary-hover-bg);
+    --button-secondary-active-fg: var(--on-accent-primary);
+    --main-button-bg: color-mix(in oklch, var(--accent) 82%, black);
+    --main-button-hover-bg: color-mix(in oklch, var(--accent) 72%, black);
+    --result-border-color: var(--editor-result-stroke);
+    --result-hover-border-color: transparent;
+  }
 
-  --shadow-sm: var(--brand-shadow-sm);
-  --shadow-md: var(--brand-shadow-md);
-  --lint-error-wave-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='m0 2.5 l2 -1.5 l1 0 l2 1.5 l1 0' stroke='%23ff0000' fill='none' stroke-width='.7'/%3E%3C/svg%3E");
-  --warning: var(--editor-function);
-  --tooltip-bg: var(--surface-2);
-  --tooltip-shadow: 0 0 0 1px rgb(255 255 255 / 90%), 0 0 0 2px rgb(0 0 0 / 12%), var(--shadow-md);
+  .compio-editor[data-compio-theme="light"],
+  .cm-suggestions-panel--portaled[data-compio-theme="light"] {
+    color-scheme: light;
+
+    --background: oklch(0.985 0.007 var(--hue));
+    --text-primary: oklch(0.28 0.012 var(--hue));
+    --text-secondary: oklch(0.54 0.018 var(--hue));
+    --icon-color: oklch(0.46 0.02 var(--hue));
+    --accent: oklch(0.5 0.11 var(--hue));
+    --accent-text: oklch(0.42 0.09 var(--hue));
+    --on-accent-primary: oklch(0.99 0.005 var(--hue));
+    --on-accent-secondary: oklch(0.9 0.04 var(--hue));
+    --border-1: oklch(0.94 0.01 var(--hue));
+    --border-2: oklch(0.91 0.012 var(--hue));
+    --border-3: oklch(0.86 0.014 var(--hue));
+    --transparent-base: 32 32 0;
+    --surface-1: oklch(0.965 0.008 var(--hue));
+    --surface-2: oklch(0.945 0.009 var(--hue));
+    --surface-3: oklch(0.92 0.01 var(--hue));
+
+    --editor-selection: oklch(0.89 0.05 var(--selection-hue));
+    --editor-selection-match: oklch(0.8 0.12 var(--hue) / 0.35);
+
+    --toolbar-hover-bg: oklch(from var(--toolbar-bg) calc(l - 0.04) c h);
+    --toolbar-active-bg: oklch(from var(--editor-operator) l c h / 0.2);
+    --editor-base: var(--text-primary);
+    --editor-heading: oklch(0.2 0.015 var(--hue));
+    --editor-comment: oklch(0.53 0.025 var(--hue));
+    --editor-number: var(--editor-base);
+    --editor-unit: var(--editor-base);
+    --editor-result: oklch(0.35 0.085 var(--hue));
+    --editor-result-bg: oklch(0.935 0.07 var(--hue));
+    --editor-result-stroke: transparent;
+    --editor-operator: oklch(0.52 0.17 var(--keyword-hue));
+    --editor-variable: oklch(0.36 0.03 var(--hue));
+    --editor-label: oklch(0.42 0.09 var(--hue));
+    --editor-parenthesis-lvl1: var(--text-secondary);
+    --editor-parenthesis-lvl2: var(--text-secondary);
+    --editor-parenthesis-lvl3: var(--text-secondary);
+    --editor-function: oklch(0.5 0.14 var(--function-hue));
+
+    --shadow-md:
+      0 0 1px rgb(3 7 18 / 8%),
+      0 4px 4px rgb(3 7 18 / 6%),
+      0 11px 9px rgb(3 7 18 / 5%),
+      0 18px 15px rgb(3 7 18 / 3%),
+      0 30px 24px rgb(3 7 18 / 2%);
+    --lint-error-wave-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='m0 2.5 l2 -1.5 l1 0 l2 1.5 l1 0' stroke='%23ff0000' fill='none' stroke-width='.7'/%3E%3C/svg%3E");
+    --warning: var(--editor-function);
+    --tooltip-bg: var(--surface-2);
+    --tooltip-ring-inner: rgb(255 255 255 / 90%);
+    --tooltip-ring-outer: rgb(0 0 0 / 12%);
+    --tooltip-shadow: 0 0 0 1px var(--tooltip-ring-inner), 0 0 0 2px var(--tooltip-ring-outer), var(--shadow-md);
+  }
 }

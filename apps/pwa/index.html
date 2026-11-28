@@ -13,6 +13,13 @@
           theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
         document.documentElement.dataset.theme = theme;
+        var hue = null;
+        try {
+          hue = localStorage.getItem('compio-hue');
+        } catch (e) {}
+        if (hue !== null && isFinite(Number(hue))) {
+          document.documentElement.style.setProperty('--compio-hue', String(Number(hue)));
+        }
       })();
     </script>
     <script>

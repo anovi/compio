@@ -44,4 +44,12 @@ describe('AppPreferencesStore', () => {
     await store.setColorScheme('dark')
     assert.strictEqual(await store.getColorScheme(), 'dark')
   })
+
+  it('stores and reads hue', async () => {
+    const store = new AppPreferencesStore({ storage: new FakeStorage() })
+
+    assert.strictEqual(await store.getHue(), null)
+    await store.setHue(255)
+    assert.strictEqual(await store.getHue(), 255)
+  })
 })
