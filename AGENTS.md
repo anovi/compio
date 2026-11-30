@@ -55,3 +55,7 @@ Use native CSS cascade layers. Keep all project styles within these layers, decl
 7. Use `@scope` when styles need a DOM boundary; do not use it as a replacement for layers.
 8. Preserve the layer order: `theme → base → components → utilities`.
 9. Keep document-wide rules such as `:root`, `html`, and `body` outside component scopes.
+
+## Changelog
+
+- Do not edit `CHANGELOG.md`. The maintainer updates it before each release.

@@ -23,6 +23,15 @@ function buildCanonicalUnitByLower(
   return map;
 }
 
+/**
+ * Symbols shared by several currencies resolve to a single preferred ISO code
+ * (e.g. `$` is USD rather than AUD/CAD/…, `£` is GBP rather than SHP/FKP/GIP).
+ */
+const PREFERRED_CURRENCY_BY_SYMBOL: Readonly<Record<string, string>> = {
+  $: 'USD',
+  '£': 'GBP',
+};
+
 function buildCanonicalCurrencyByLower(
   map: Map<string, string[]>,
   collection: readonly CurrencyEntry[]
@@ -34,7 +43,8 @@ function buildCanonicalCurrencyByLower(
     arr.push(unit.code);
     map.set(lower, arr);
     if (unit.symbol) {
-      if (unit.symbol === '$' && unit.code !== 'USD') continue;
+      const preferred = PREFERRED_CURRENCY_BY_SYMBOL[unit.symbol];
+      if (preferred && unit.code !== preferred) continue;
       if (normalizeMeasureUnit(unit.symbol)) continue;
       let arr = map.get(unit.symbol);
       if (!arr) arr = [];
