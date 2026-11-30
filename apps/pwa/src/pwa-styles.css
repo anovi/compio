@@ -168,6 +168,9 @@ body {
   flex-direction: column;
   padding-top: 64px;
   box-shadow: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 #documents-drawer.is-open {
@@ -233,16 +236,17 @@ body {
   touch-action: manipulation;
   /* Only real pointers get hover; on touch it sticks after a tap. */
   @media (hover: hover) {
-    &:hover {
+    &:is(:hover, :focus-visible) {
       border-radius: 6px;
-      background-color: color-mix(in oklch, var(--background) 97%, black);
+      background-color: oklch(from var(--background) calc(l + var(--item-hover-l-shift)) c h);
+      outline: none;
     }
   }
   /* Press: background keeps the full row size; only the content sinks in,
      quickly on press and with a gentle spring on release. */
   &:active {
     border-radius: 6px;
-    background-color: color-mix(in oklch, var(--background) 92%, var(--text-primary));
+    background-color: oklch(from var(--background) calc(l + var(--item-active-l-shift)) c h);
     transition-duration: 90ms;
     transition-timing-function: ease-out;
   }
@@ -255,7 +259,7 @@ body {
     }
   }
   &.is-active:active {
-    background-color: color-mix(in oklch, var(--editor-result-bg) 88%, var(--editor-result));
+    background-color: var(--button-active-bg);
   }
 }
 
@@ -272,11 +276,11 @@ body {
 .documents-list__button.is-active {
   border-radius: 6px;
   position: relative;
-  background-color: var(--editor-result-bg);
+  background-color: var(--accent);
   border-color: transparent;
-  color: var(--editor-result);
+  color: var(--on-accent-primary);
   & .documents-list__date {
-    color: color-mix(in oklch, var(--editor-result) 70%, var(--editor-result-bg));
+    color: var(--on-accent-secondary);
   }
   & .documents-list__date:after {
     /* content: "Current"; */
@@ -377,6 +381,13 @@ body {
   }
 }
 
+/* Toggle buttons (documents, functions, settings) stay highlighted while their
+   panel or menu is open, on every device, so a second tap clearly closes it. */
+.pwa-editor .cm-document-controls__button[aria-expanded="true"] {
+  color: var(--text-primary);
+  background: var(--surface-2);
+}
+
 .pwa-editor .cm-document-controls__button:disabled {
   cursor: default;
   pointer-events: none;
@@ -474,7 +485,6 @@ body {
 
 .dropdown-menu__item:is(:hover, :focus-visible, :active) .dropdown-menu__doc {
   display: block;
-  color: var(--on-accent-secondary)
 }
 
 @layer components {
@@ -602,6 +612,10 @@ body {
     /* Base */
     --background: oklch(0.205 0.012 var(--hue));
 
+    /* Menu and list item states: lighter than the surface in dark mode. */
+    --item-hover-l-shift: 0.04;
+    --item-active-l-shift: 0.08;
+
     --text-primary: oklch(0.88 0.012 var(--hue));
     --text-secondary: oklch(0.64 0.02 var(--hue));
 
@@ -633,16 +647,16 @@ body {
       0 12px 9px rgb(3 7 18 / 13%),
       0 20px 15px rgb(3 7 18 / 9%),
       0 32px 24px rgb(3 7 18 / 4%);
-
-    /* Same as in editor styles */
-    --editor-result: oklch(0.91 0.11 var(--hue));
-    --editor-result-bg: oklch(0.29 0.04 var(--hue));
   }
 
   [data-theme="light"] {
     color-scheme: light;
 
     --background: oklch(0.985 0.007 var(--hue));
+
+    /* Menu and list item states: darker than the surface in light mode. */
+    --item-hover-l-shift: -0.03;
+    --item-active-l-shift: -0.06;
 
     --text-primary: oklch(0.28 0.012 var(--hue));
     --text-secondary: oklch(0.54 0.018 var(--hue));
@@ -673,8 +687,6 @@ body {
       0 30px 24px rgb(3 7 18 / 2%);
 
     /* Same as in editor styles */
-    --editor-result: oklch(0.35 0.085 var(--hue));
-    --editor-result-bg: oklch(0.935 0.07 var(--hue));
     --tooltip-bg: var(--surface-2);
     --tooltip-shadow: 0 0 0 1px rgb(255 255 255 / 90%), 0 0 0 2px rgb(0 0 0 / 12%), var(--shadow-md);
   }

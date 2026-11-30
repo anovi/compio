@@ -132,9 +132,28 @@ button.primary {
   display: none;
 }
 
-.popup-menu__item:is(:hover, :focus-visible) {
-  background: var(--accent);
-  color: var(--on-accent-primary);
+/* Menu item states, shared by popup and dropdown menus:
+   hover / keyboard focus → a small lightness shift from the menu surface (pointer devices only),
+   pressed → a bigger shift. Apps set the shifts per scheme (lighter in dark mode);
+   the fallbacks darken. */
+.popup-menu,
+.dropdown-menu {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  --menu-item-hover-bg: oklch(from var(--tooltip-bg) calc(l + var(--item-hover-l-shift, -0.03)) c h);
+  --menu-item-active-bg: oklch(from var(--tooltip-bg) calc(l + var(--item-active-l-shift, -0.06)) c h);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .popup-menu__item:is(:hover, :focus-visible) {
+    background: var(--menu-item-hover-bg);
+    outline: none;
+  }
+}
+
+.popup-menu__item:active {
+  background: var(--menu-item-active-bg);
   outline: none;
 }
 
@@ -303,9 +322,15 @@ button.primary {
   touch-action: manipulation;
 }
 
-.dropdown-menu__item:is(:hover, :focus-visible, :active) {
-  background: var(--accent);
-  color: var(--on-accent-primary);
+@media (hover: hover) and (pointer: fine) {
+  .dropdown-menu__item:is(:hover, :focus-visible) {
+    background: var(--menu-item-hover-bg);
+    outline: none;
+  }
+}
+
+.dropdown-menu__item:active {
+  background: var(--menu-item-active-bg);
   outline: none;
 }
 

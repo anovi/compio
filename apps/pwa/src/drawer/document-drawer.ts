@@ -41,8 +41,6 @@ export class DocumentDrawer {
     this.backdrop = backdrop
 
     this.backdrop.addEventListener('click', () => this.close())
-    // iOS Safari only applies :active (the press effect) when touch listeners exist.
-    this.list.addEventListener('touchstart', () => {}, { passive: true })
     this.setOpen(false)
   }
 

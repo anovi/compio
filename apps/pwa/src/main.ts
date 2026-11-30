@@ -11,6 +11,10 @@ if (!root) {
   throw new Error('#editor missing')
 }
 
+// iOS Safari only applies :active (press states in menus and lists) when a
+// touch listener exists on the page.
+document.addEventListener('touchstart', () => {}, { passive: true })
+
 await mountApp(root)
 
 // Dev-only colour playground, opt-in: open the app with `?hue` in the URL.
