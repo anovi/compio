@@ -1,72 +1,51 @@
 export const THEME_STORAGE_KEY = 'compio-theme'
-export const HUE_STORAGE_KEY = 'compio-hue'
+export const PALETTE_STORAGE_KEY = 'compio-palette'
 
 export type ColorScheme = 'light' | 'dark'
 
-export type HuePreset = { id: string; label: string; hue: number }
+/**
+ * Colour switcher choices. JavaScript only knows their ids: hues and the
+ * per-scheme chroma / lightness tuning live in `pwa-styles.css` under
+ * `[data-palette="…"]`.
+ */
+export const PALETTES = [
+  { id: 'olive', label: 'Olive' },
+  { id: 'teal', label: 'Teal' },
+  { id: 'blue', label: 'Blue' },
+  { id: 'violet', label: 'Violet' },
+  { id: 'rose', label: 'Rose' },
+  { id: 'amber', label: 'Amber' },
+] as const
 
-/** Colour switcher choices. Every theme colour is derived from one hue. */
-export const HUE_PRESETS: readonly HuePreset[] = [
-  { id: 'olive', label: 'Olive', hue: 110 },
-  { id: 'teal', label: 'Teal', hue: 190 },
-  { id: 'blue', label: 'Blue', hue: 255 },
-  { id: 'violet', label: 'Violet', hue: 295 },
-  { id: 'rose', label: 'Rose', hue: 355 },
-  { id: 'amber', label: 'Amber', hue: 70 },
-]
+export type PaletteId = (typeof PALETTES)[number]['id']
 
-export const DEFAULT_HUE = 110
+export const DEFAULT_PALETTE: PaletteId = 'olive'
 
-/** Background lightness and chroma per scheme; keep in sync with `pwa-styles.css`. */
-const BACKGROUND_LC: Record<ColorScheme, [l: number, c: number]> = {
-  dark: [0.205, 0.012],
-  light: [0.985, 0.007],
+/** Hues saved before palettes had ids, for migrating old preferences. */
+const LEGACY_HUES: Record<string, PaletteId> = {
+  '110': 'olive',
+  '115': 'olive',
+  '190': 'teal',
+  '255': 'blue',
+  '295': 'violet',
+  '355': 'rose',
+  '70': 'amber',
 }
 
-export function normalizeHue(hue: number): number {
-  return ((Math.round(hue) % 360) + 360) % 360
+export function isPaletteId(value: unknown): value is PaletteId {
+  return PALETTES.some((palette) => palette.id === value)
 }
 
-export function parseHue(value: string | null | undefined): number | null {
+export function parsePalette(value: string | null | undefined): PaletteId | null {
+  if (value == null) return null
+  return isPaletteId(value) ? value : null
+}
+
+/** Maps a hue saved by older versions to its palette. */
+export function paletteFromLegacyHue(value: string | null | undefined): PaletteId | null {
   if (value == null || value.trim() === '') return null
-  const hue = Number(value)
-  return Number.isFinite(hue) ? normalizeHue(hue) : null
+  return LEGACY_HUES[String(Number(value))] ?? null
 }
 
-/** Colour of a hue preset's swatch. */
-export function hueSwatchColor(hue: number): string {
-  return `oklch(0.72 0.12 ${normalizeHue(hue)})`
-}
-
-/** OKLCH to an sRGB hex string (gamut-clipped), for places that need a plain colour. */
-export function oklchToHex(l: number, c: number, h: number): string {
-  const rad = (h * Math.PI) / 180
-  const a = c * Math.cos(rad)
-  const b = c * Math.sin(rad)
-  const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
-  const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3
-  const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3
-  const linear = [
-    4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
-    -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
-    -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
-  ]
-  return (
-    '#' +
-    linear
-      .map((v) => {
-        const srgb = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055
-        const byte = Math.round(Math.min(Math.max(srgb, 0), 1) * 255)
-        return byte.toString(16).padStart(2, '0')
-      })
-      .join('')
-  )
-}
-
-export function themeBgColor(scheme: ColorScheme, hue: number = DEFAULT_HUE): string {
-  const [l, c] = BACKGROUND_LC[scheme]
-  return oklchToHex(l, c, normalizeHue(hue))
-}
-
-export const DARK_MODE_BG = themeBgColor('dark')
-export const LIGHT_MODE_BG = themeBgColor('light')
+/** Static manifest colour (dark background, default palette); browsers read it before any CSS. */
+export const MANIFEST_BG = '#171813'

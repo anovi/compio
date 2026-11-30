@@ -13,13 +13,11 @@
           theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
         document.documentElement.dataset.theme = theme;
-        var hue = null;
+        var palette = null;
         try {
-          hue = localStorage.getItem('compio-hue');
+          palette = localStorage.getItem('compio-palette');
         } catch (e) {}
-        if (hue !== null && isFinite(Number(hue))) {
-          document.documentElement.style.setProperty('--compio-hue', String(Number(hue)));
-        }
+        if (palette) document.documentElement.dataset.palette = palette;
       })();
     </script>
     <script>
@@ -37,7 +35,7 @@
     <link rel="stylesheet" href="/src/assets/normalize.css" />
     <link rel="stylesheet" href="/src/pwa-styles.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, interactive-widget=resizes-content, user-scalable=no">
-    <meta name="theme-color" content="#151C20" />
+    <meta name="theme-color" content="#171813" />
     <meta name="description" content="Write math line by line, assign variables, convert units and currencies, and see results update instantly — works offline when installed" />
     <link rel="canonical" href="__CALCULUS_SITE_URL__/" />
     <meta property="og:type" content="website" />

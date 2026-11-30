@@ -6,33 +6,33 @@ import {
   onInstallAvailabilityChange,
   triggerInstallPrompt,
 } from '../pwa'
-import { HUE_PRESETS, hueSwatchColor, themeToggleIcon, themeToggleLabel } from '../theme'
+import { PALETTES, themeToggleIcon, themeToggleLabel } from '../theme'
 
-/** Row of hue swatches; picking one recolours the app and editor in place. */
+/** Row of palette swatches; picking one recolours the app and editor in place. */
 function createHueSwitcher(ctx: AppContext): HTMLElement {
   const row = document.createElement('div')
   row.className = 'app-menu-hues'
   row.setAttribute('role', 'group')
   row.setAttribute('aria-label', 'Colour')
 
-  const buttons = HUE_PRESETS.map((preset) => {
+  const buttons = PALETTES.map((palette) => {
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'app-menu-hues__swatch'
-    button.title = preset.label
+    button.title = palette.label
+    button.dataset.palette = palette.id
     button.setAttribute('role', 'menuitemradio')
-    button.setAttribute('aria-label', preset.label)
-    button.style.setProperty('--swatch', hueSwatchColor(preset.hue))
+    button.setAttribute('aria-label', palette.label)
     button.addEventListener('click', () => {
-      ctx.theme.setHue(preset.hue)
+      ctx.theme.setPalette(palette.id)
       sync()
     })
-    return { button, hue: preset.hue }
+    return { button, id: palette.id }
   })
 
   const sync = () => {
-    for (const { button, hue } of buttons) {
-      button.setAttribute('aria-checked', String(hue === ctx.theme.hue))
+    for (const { button, id } of buttons) {
+      button.setAttribute('aria-checked', String(id === ctx.theme.palette))
     }
   }
 

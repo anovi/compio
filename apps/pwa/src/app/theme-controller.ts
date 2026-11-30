@@ -1,33 +1,33 @@
 import type { EditorInstance } from '@compio/editor'
 import type { AppPreferencesStore } from '../documents'
 import {
-  DEFAULT_HUE,
-  applyHue,
+  DEFAULT_PALETTE,
+  applyPalette,
   applyTheme,
-  normalizeHue,
   oppositeColorScheme,
   resolveInitialTheme,
   type ColorScheme,
+  type PaletteId,
 } from '../theme'
 
 export type ThemeController = {
   scheme: ColorScheme
-  hue: number
+  palette: PaletteId
   toggle(): void
-  setHue(hue: number): void
+  setPalette(palette: PaletteId): void
   bind(options: { editor: EditorInstance }): void
 }
 
 export async function createThemeController(
   preferencesStore: AppPreferencesStore,
 ): Promise<ThemeController> {
-  const [storedColorScheme, storedHue] = await Promise.all([
+  const [storedColorScheme, storedPalette] = await Promise.all([
     preferencesStore.getColorScheme(),
-    preferencesStore.getHue(),
+    preferencesStore.getPalette(),
   ])
   let colorScheme: ColorScheme = resolveInitialTheme(storedColorScheme)
-  let hue = storedHue ?? DEFAULT_HUE
-  applyHue(hue, { persistCache: storedHue !== null })
+  let palette = storedPalette ?? DEFAULT_PALETTE
+  applyPalette(palette, { persistCache: storedPalette !== null })
   applyTheme(colorScheme, { persistCache: storedColorScheme !== null })
 
   let editor: EditorInstance | null = null
@@ -37,8 +37,8 @@ export async function createThemeController(
       return colorScheme
     },
 
-    get hue() {
-      return hue
+    get palette() {
+      return palette
     },
 
     bind(options) {
@@ -52,10 +52,10 @@ export async function createThemeController(
       editor?.setColorScheme(colorScheme === 'dark')
     },
 
-    setHue(nextHue) {
-      hue = normalizeHue(nextHue)
-      applyHue(hue)
-      void preferencesStore.setHue(hue)
+    setPalette(nextPalette) {
+      palette = nextPalette
+      applyPalette(palette)
+      void preferencesStore.setPalette(palette)
     },
   }
 }

@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
 import { versionedIconAsset } from './icon-assets-version'
-import { DARK_MODE_BG } from './src/theme/colors'
+import { MANIFEST_BG } from './src/theme/colors'
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 
@@ -68,8 +68,8 @@ export default defineConfig({
       name: 'Compio',
       short_name: 'Compio',
       description: 'A tiny notebook editor for everyday math.',
-      theme_color: DARK_MODE_BG,
-      background_color: DARK_MODE_BG,
+      theme_color: MANIFEST_BG,
+      background_color: MANIFEST_BG,
       display: 'standalone',
       orientation: 'portrait-primary',
       start_url: './',

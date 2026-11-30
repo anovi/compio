@@ -15,29 +15,43 @@
      * Set `--compio-hue` on an ancestor to recolour.
      */
     --hue: var(--compio-hue, 110);
-    --keyword-hue: calc(var(--hue) + 170);
+    --keyword-hue: calc(var(--hue) + 105);
     --function-hue: calc(var(--hue) + 275);
     --selection-hue: calc(var(--hue) + 180);
+
+    /*
+     * Per-palette tuning knobs, set by the host app (see `--compio-*` in the PWA
+     * palette table). `-c` scales chroma, `-l` shifts lightness. Neutral covers
+     * backgrounds, surfaces, borders and text; accent the base-hue accents;
+     * result the result widgets; syntax operators, functions and selection.
+     */
+    --neutral-c: var(--compio-neutral-c, 1);
+    --accent-c: var(--compio-accent-c, 1);
+    --accent-l: var(--compio-accent-l, 0);
+    --result-c: var(--compio-result-c, 1);
+    --result-l: var(--compio-result-l, 0);
+    --syntax-c: var(--compio-syntax-c, 1);
+    --syntax-l: var(--compio-syntax-l, 0);
     --z-layer-overlay: 900;
 
-    --background: oklch(0.205 0.012 var(--hue));
-    --text-primary: oklch(0.88 0.012 var(--hue));
-    --text-secondary: oklch(0.64 0.02 var(--hue));
-    --icon-color: oklch(0.72 0.02 var(--hue));
-    --accent: oklch(0.5 0.1 var(--hue));
-    --accent-text: oklch(0.87 0.085 var(--hue));
-    --on-accent-primary: oklch(0.99 0.005 var(--hue));
-    --on-accent-secondary: oklch(0.9 0.04 var(--hue));
-    --border-1: oklch(0.26 0.013 var(--hue));
-    --border-2: oklch(0.3 0.014 var(--hue));
-    --border-3: oklch(0.36 0.016 var(--hue));
+    --background: oklch(0.205 calc(0.005 * var(--neutral-c)) var(--hue));
+    --text-primary: oklch(0.88 calc(0.012 * var(--neutral-c)) var(--hue));
+    --text-secondary: oklch(0.64 calc(0.02 * var(--neutral-c)) var(--hue));
+    --icon-color: oklch(0.72 calc(0.02 * var(--neutral-c)) var(--hue));
+    --accent: oklch(calc(0.5 + var(--accent-l)) calc(0.1 * var(--accent-c)) var(--hue));
+    --accent-text: oklch(calc(0.87 + var(--accent-l)) calc(0.085 * var(--accent-c)) var(--hue));
+    --on-accent-primary: oklch(0.99 calc(0.005 * var(--neutral-c)) var(--hue));
+    --on-accent-secondary: oklch(calc(0.9 + var(--accent-l)) calc(0.04 * var(--accent-c)) var(--hue));
+    --border-1: oklch(0.26 calc(0.013 * var(--neutral-c)) var(--hue));
+    --border-2: oklch(0.3 calc(0.014 * var(--neutral-c)) var(--hue));
+    --border-3: oklch(0.36 calc(0.016 * var(--neutral-c)) var(--hue));
     --transparent-base: 255 255 255;
-    --surface-1: oklch(0.235 0.012 var(--hue));
-    --surface-2: oklch(0.265 0.013 var(--hue));
-    --surface-3: oklch(0.3 0.014 var(--hue));
+    --surface-1: oklch(0.235 calc(0.012 * var(--neutral-c)) var(--hue));
+    --surface-2: oklch(0.265 calc(0.013 * var(--neutral-c)) var(--hue));
+    --surface-3: oklch(0.3 calc(0.014 * var(--neutral-c)) var(--hue));
 
-    --editor-selection: oklch(0.39 0.12 var(--selection-hue) / 0.7);
-    --editor-selection-match: oklch(0.6 0.1 var(--hue) / 0.25);
+    --editor-selection: oklch(calc(0.39 + var(--syntax-l)) calc(0.12 * var(--syntax-c)) var(--selection-hue) / 0.7);
+    --editor-selection-match: oklch(calc(0.6 + var(--accent-l)) calc(0.1 * var(--accent-c)) var(--hue) / 0.25);
 
     /* Bottom toolbar: same surface and edge as menus and tooltips. */
     --toolbar-bg: var(--tooltip-bg);
@@ -46,20 +60,20 @@
     --toolbar-fg: var(--icon-color);
     --toolbar-border: 0 -1px 0 0 var(--tooltip-ring-inner), 0 -2px 0 0 var(--tooltip-ring-outer);
     --editor-base: var(--text-primary);
-    --editor-heading: oklch(0.97 0.008 var(--hue));
-    --editor-comment: oklch(0.63 0.025 var(--hue));
+    --editor-heading: oklch(0.97 calc(0.008 * var(--neutral-c)) var(--hue));
+    --editor-comment: oklch(0.63 calc(0.025 * var(--neutral-c)) var(--hue));
     --editor-number: var(--editor-base);
     --editor-unit: var(--editor-base);
-    --editor-result: oklch(0.91 0.11 var(--hue));
-    --editor-result-bg: oklch(0.29 0.04 var(--hue));
+    --editor-result: oklch(calc(0.91 + var(--result-l)) calc(0.11 * var(--result-c)) var(--hue));
+    --editor-result-bg: oklch(calc(0.29 + var(--result-l)) calc(0.04 * var(--result-c)) var(--hue));
     --editor-result-stroke: transparent;
-    --editor-operator: oklch(0.75 0.12 var(--keyword-hue));
-    --editor-variable: oklch(0.8 0.035 var(--hue));
-    --editor-label: oklch(0.87 0.085 var(--hue));
+    --editor-operator: oklch(calc(0.75 + var(--syntax-l)) calc(0.12 * var(--syntax-c)) var(--keyword-hue));
+    --editor-variable: oklch(0.8 calc(0.035 * var(--neutral-c)) var(--hue));
+    --editor-label: oklch(calc(0.87 + var(--accent-l)) calc(0.085 * var(--accent-c)) var(--hue));
     --editor-parenthesis-lvl1: var(--text-secondary);
     --editor-parenthesis-lvl2: var(--text-secondary);
     --editor-parenthesis-lvl3: var(--text-secondary);
-    --editor-function: oklch(0.8 0.11 var(--function-hue));
+    --editor-function: oklch(calc(0.8 + var(--syntax-l)) calc(0.11 * var(--syntax-c)) var(--function-hue));
 
     --shadow-sm:
       0 1px 3px rgb(3 7 18 / 8%),
@@ -118,42 +132,42 @@
   .cm-suggestions-panel--portaled[data-compio-theme="light"] {
     color-scheme: light;
 
-    --background: oklch(0.985 0.007 var(--hue));
-    --text-primary: oklch(0.28 0.012 var(--hue));
-    --text-secondary: oklch(0.54 0.018 var(--hue));
-    --icon-color: oklch(0.46 0.02 var(--hue));
-    --accent: oklch(0.5 0.11 var(--hue));
-    --accent-text: oklch(0.42 0.09 var(--hue));
-    --on-accent-primary: oklch(0.99 0.005 var(--hue));
-    --on-accent-secondary: oklch(0.9 0.04 var(--hue));
-    --border-1: oklch(0.94 0.01 var(--hue));
-    --border-2: oklch(0.91 0.012 var(--hue));
-    --border-3: oklch(0.86 0.014 var(--hue));
+    --background: oklch(0.985 calc(0.003 * var(--neutral-c)) var(--hue));
+    --text-primary: oklch(0.28 calc(0.012 * var(--neutral-c)) var(--hue));
+    --text-secondary: oklch(0.54 calc(0.018 * var(--neutral-c)) var(--hue));
+    --icon-color: oklch(0.46 calc(0.02 * var(--neutral-c)) var(--hue));
+    --accent: oklch(calc(0.5 + var(--accent-l)) calc(0.11 * var(--accent-c)) var(--hue));
+    --accent-text: oklch(calc(0.42 + var(--accent-l)) calc(0.09 * var(--accent-c)) var(--hue));
+    --on-accent-primary: oklch(0.99 calc(0.005 * var(--neutral-c)) var(--hue));
+    --on-accent-secondary: oklch(calc(0.9 + var(--accent-l)) calc(0.04 * var(--accent-c)) var(--hue));
+    --border-1: oklch(0.94 calc(0.01 * var(--neutral-c)) var(--hue));
+    --border-2: oklch(0.91 calc(0.012 * var(--neutral-c)) var(--hue));
+    --border-3: oklch(0.86 calc(0.014 * var(--neutral-c)) var(--hue));
     --transparent-base: 32 32 0;
-    --surface-1: oklch(0.965 0.008 var(--hue));
-    --surface-2: oklch(0.945 0.009 var(--hue));
-    --surface-3: oklch(0.92 0.01 var(--hue));
+    --surface-1: oklch(0.965 calc(0.008 * var(--neutral-c)) var(--hue));
+    --surface-2: oklch(0.945 calc(0.009 * var(--neutral-c)) var(--hue));
+    --surface-3: oklch(0.92 calc(0.01 * var(--neutral-c)) var(--hue));
 
-    --editor-selection: oklch(0.89 0.05 var(--selection-hue));
-    --editor-selection-match: oklch(0.8 0.12 var(--hue) / 0.35);
+    --editor-selection: oklch(calc(0.89 + var(--syntax-l)) calc(0.05 * var(--syntax-c)) var(--selection-hue));
+    --editor-selection-match: oklch(calc(0.8 + var(--accent-l)) calc(0.12 * var(--accent-c)) var(--hue) / 0.35);
 
     --toolbar-hover-bg: oklch(from var(--toolbar-bg) calc(l - 0.04) c h);
     --toolbar-active-bg: oklch(from var(--editor-operator) l c h / 0.2);
     --editor-base: var(--text-primary);
-    --editor-heading: oklch(0.2 0.015 var(--hue));
-    --editor-comment: oklch(0.53 0.025 var(--hue));
+    --editor-heading: oklch(0.2 calc(0.015 * var(--neutral-c)) var(--hue));
+    --editor-comment: oklch(0.53 calc(0.025 * var(--neutral-c)) var(--hue));
     --editor-number: var(--editor-base);
     --editor-unit: var(--editor-base);
-    --editor-result: oklch(0.35 0.085 var(--hue));
-    --editor-result-bg: oklch(0.935 0.07 var(--hue));
+    --editor-result: oklch(calc(0.35 + var(--result-l)) calc(0.085 * var(--result-c)) var(--hue));
+    --editor-result-bg: oklch(calc(0.935 + var(--result-l)) calc(0.07 * var(--result-c)) var(--hue));
     --editor-result-stroke: transparent;
-    --editor-operator: oklch(0.52 0.17 var(--keyword-hue));
-    --editor-variable: oklch(0.36 0.03 var(--hue));
-    --editor-label: oklch(0.42 0.09 var(--hue));
+    --editor-operator: oklch(calc(0.52 + var(--syntax-l)) calc(0.20 * var(--syntax-c)) var(--keyword-hue));
+    --editor-variable: oklch(0.36 calc(0.03 * var(--neutral-c)) var(--hue));
+    --editor-label: oklch(calc(0.42 + var(--accent-l)) calc(0.09 * var(--accent-c)) var(--hue));
     --editor-parenthesis-lvl1: var(--text-secondary);
     --editor-parenthesis-lvl2: var(--text-secondary);
     --editor-parenthesis-lvl3: var(--text-secondary);
-    --editor-function: oklch(0.5 0.14 var(--function-hue));
+    --editor-function: oklch(calc(0.5 + var(--syntax-l)) calc(0.14 * var(--syntax-c)) var(--function-hue));
 
     --shadow-md:
       0 0 1px rgb(3 7 18 / 8%),

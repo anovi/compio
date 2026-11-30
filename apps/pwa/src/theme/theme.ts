@@ -1,14 +1,7 @@
 import { setIconButtonIcon } from '@compio/web-ui'
 import type { IconName } from '@compio/web-ui'
 
-import {
-  DEFAULT_HUE,
-  HUE_STORAGE_KEY,
-  THEME_STORAGE_KEY,
-  normalizeHue,
-  themeBgColor,
-  type ColorScheme,
-} from './colors'
+import { PALETTE_STORAGE_KEY, THEME_STORAGE_KEY, type ColorScheme, type PaletteId } from './colors'
 
 export function systemColorScheme(): ColorScheme {
   if (typeof window === 'undefined') return 'dark'
@@ -31,12 +24,25 @@ function cacheValue(key: string, value: string): void {
   }
 }
 
+let colorProbe: CanvasRenderingContext2D | null | undefined
+
+/** Any CSS colour as sRGB hex, so the meta tag works in browsers without OKLCH support there. */
+function toHex(color: string): string {
+  colorProbe ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  if (!colorProbe) return color
+  colorProbe.clearRect(0, 0, 1, 1)
+  colorProbe.fillStyle = color
+  colorProbe.fillRect(0, 0, 1, 1)
+  const [r = 0, g = 0, b = 0] = colorProbe.getImageData(0, 0, 1, 1).data
+  return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')
+}
+
+/** Copies the page background, as resolved from CSS, into `<meta name="theme-color">`. */
 function syncThemeColorMeta(): void {
-  const root = document.documentElement
-  const scheme: ColorScheme = root.dataset.theme === 'light' ? 'light' : 'dark'
-  const hue = Number(root.style.getPropertyValue('--compio-hue') || DEFAULT_HUE)
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-  if (meta) meta.content = themeBgColor(scheme, hue)
+  if (!meta) return
+  const background = getComputedStyle(document.documentElement).backgroundColor
+  if (background) meta.content = toHex(background)
 }
 
 export function applyTheme(theme: ColorScheme, options: { persistCache?: boolean } = {}): void {
@@ -46,13 +52,12 @@ export function applyTheme(theme: ColorScheme, options: { persistCache?: boolean
   if (persistCache) cacheValue(THEME_STORAGE_KEY, theme)
 }
 
-/** Sets the hue every theme colour is derived from (`--compio-hue`). */
-export function applyHue(hue: number, options: { persistCache?: boolean } = {}): void {
+/** Selects the colour palette; its colours are defined in CSS under `[data-palette]`. */
+export function applyPalette(palette: PaletteId, options: { persistCache?: boolean } = {}): void {
   const { persistCache = true } = options
-  const value = String(normalizeHue(hue))
-  document.documentElement.style.setProperty('--compio-hue', value)
+  document.documentElement.dataset.palette = palette
   syncThemeColorMeta()
-  if (persistCache) cacheValue(HUE_STORAGE_KEY, value)
+  if (persistCache) cacheValue(PALETTE_STORAGE_KEY, palette)
 }
 
 export function themeToggleIcon(theme: ColorScheme): IconName {

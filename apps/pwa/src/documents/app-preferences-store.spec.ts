@@ -45,11 +45,30 @@ describe('AppPreferencesStore', () => {
     assert.strictEqual(await store.getColorScheme(), 'dark')
   })
 
-  it('stores and reads hue', async () => {
+  it('stores and reads palette', async () => {
     const store = new AppPreferencesStore({ storage: new FakeStorage() })
 
-    assert.strictEqual(await store.getHue(), null)
-    await store.setHue(255)
-    assert.strictEqual(await store.getHue(), 255)
+    assert.strictEqual(await store.getPalette(), null)
+    await store.setPalette('blue')
+    assert.strictEqual(await store.getPalette(), 'blue')
+  })
+
+  it('migrates a hue saved by older versions', async () => {
+    const storage = new FakeStorage()
+    await storage.setMeta('hue', '295')
+    const store = new AppPreferencesStore({ storage })
+
+    assert.strictEqual(await store.getPalette(), 'violet')
+    await store.setPalette('rose')
+    assert.strictEqual(await store.getPalette(), 'rose')
+  })
+
+  it('ignores unknown palettes', async () => {
+    const storage = new FakeStorage()
+    await storage.setMeta('palette', 'neon')
+    await storage.setMeta('hue', '12')
+    const store = new AppPreferencesStore({ storage })
+
+    assert.strictEqual(await store.getPalette(), null)
   })
 })
