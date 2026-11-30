@@ -5,6 +5,7 @@ import {
     formatUnitFullName,
     getMeasureDisplayDecimalPlaces,
     getCurrencyDecimalPlaces,
+    getCurrencySign,
     isCurrency,
     normalizeUnit,
 } from '@compio/calculator'
@@ -88,6 +89,8 @@ export type ResultParts = {
     /** Displayed number, e.g. `1 234.5`, or `NaN`. */
     number: string
     unit?: string
+    /** Currency sign shown before the number in place of its code, e.g. `$` for USD. */
+    sign?: string
 }
 
 /** Displayed number and unit of a result, kept apart so they can be rendered separately. */
@@ -95,7 +98,9 @@ export function formatResultParts(value: CalcValue): ResultParts {
     const n = value.result;
     if (n == null || n.isNaN()) return { number: 'NaN' };
     const number = formatNumber(n, decimalPlacesForValue(value));
-    return value.unit ? { number, unit: value.unit } : { number };
+    if (!value.unit) return { number };
+    const sign = isCurrency(value.unit) ? getCurrencySign(value.unit) : undefined;
+    return sign ? { number, unit: value.unit, sign } : { number, unit: value.unit };
 }
 
 /**

@@ -22,6 +22,7 @@ export {
     type CurrencyEntry,
 } from './currency-api';
 export {
+    getCurrencySign,
     normalizeUnit
 } from './unit-name-normalizer';
 export {

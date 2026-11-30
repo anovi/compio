@@ -2,7 +2,7 @@ import Decimal from 'decimal.js';
 import { describe, expect, it } from 'vitest';
 
 import { CalcValue } from '@compio/calculator';
-import { formatCalcSuffix, formatResult, getResultTooltipContent } from './result-format';
+import { formatCalcSuffix, formatResult, formatResultParts, getResultTooltipContent } from './result-format';
 import { getCurrencyDecimalPlaces } from '@compio/calculator';
 
 function calc(result: Decimal, unit?: string, name?: string): CalcValue {
@@ -49,6 +49,22 @@ describe('formatResult', () => {
 
     it('appends unit when present', () => {
         expect(formatResult(calc(new Decimal(26), 'USD'))).toBe('26 USD');
+    });
+});
+
+describe('formatResultParts', () => {
+    it('puts the sign of a currency in place of its code', () => {
+        expect(formatResultParts(calc(new Decimal('1234.5'), 'USD'))).toEqual({ number: '1 234.5', unit: 'USD', sign: '$' });
+        expect(formatResultParts(calc(new Decimal(3), 'EUR'))).toEqual({ number: '3', unit: 'EUR', sign: '€' });
+    });
+
+    it('keeps the code for currencies without a sign of their own', () => {
+        expect(formatResultParts(calc(new Decimal(3), 'CAD'))).toEqual({ number: '3', unit: 'CAD' });
+        expect(formatResultParts(calc(new Decimal(3), 'CHF'))).toEqual({ number: '3', unit: 'CHF' });
+    });
+
+    it('never gives a measurement unit a sign', () => {
+        expect(formatResultParts(calc(new Decimal(3), 'm'))).toEqual({ number: '3', unit: 'm' });
     });
 });
 

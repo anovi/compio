@@ -69,11 +69,13 @@ class ResultWidget extends WidgetType {
       pill.title = this.value.error;
     } else {
       pill.className = 'cm-calc-result__pill';
+      const sign = document.createElement('span');
+      sign.className = 'cm-calc-result__sign';
       const number = document.createElement('span');
       number.className = 'cm-calc-result__number';
       const unit = document.createElement('span');
       unit.className = 'cm-calc-result__unit';
-      pill.append(number, unit);
+      pill.append(sign, number, unit);
       this.#render(pill, false);
 
       if (this.#enter) {
@@ -116,7 +118,7 @@ class ResultWidget extends WidgetType {
     return wrap;
   }
 
-  /** Reuses the pill for a changed result: the unit swaps at once, the number counts. */
+  /** Reuses the pill for a changed result: the sign or unit swaps at once, the number counts. */
   updateDOM(dom: HTMLElement): boolean {
     if (this.value.error != null) return false;
     const pill = dom.querySelector<HTMLElement>('.cm-calc-result__pill');
@@ -136,11 +138,14 @@ class ResultWidget extends WidgetType {
 
   #render(pill: HTMLElement, animate: boolean): void {
     const number = pill.querySelector<HTMLElement>('.cm-calc-result__number')!;
+    const sign = pill.querySelector<HTMLElement>('.cm-calc-result__sign')!;
     const unit = pill.querySelector<HTMLElement>('.cm-calc-result__unit')!;
     const parts = formatResultParts(this.value);
     const result = this.value.result ?? null;
     pillValues.set(pill, this.value);
-    unit.textContent = parts.unit ? ` ${parts.unit}` : '';
+    // A sign goes before the number (`$1 234.50`); a code or unit after it (`3 CAD`).
+    sign.textContent = parts.sign ?? '';
+    unit.textContent = parts.sign == null && parts.unit ? ` ${parts.unit}` : '';
     if (animate) countTo(number, result, parts.number);
     else setCounter(number, result, parts.number);
   }

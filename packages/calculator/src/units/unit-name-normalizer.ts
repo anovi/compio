@@ -68,6 +68,26 @@ const CURRENCIES = __CURRENCIES__;
 const currencies = buildCanonicalCurrencyByLower(new Map(), CURRENCIES);
 
 /**
+ * Sign of each currency whose symbol reads back as that currency alone: `$` is
+ * USD only, and a symbol shared without a preference (`¥`, `kr`) or taken by a
+ * measurement unit belongs to no currency. Only symbols with a currency sign
+ * character count (`€`, `R$`); letter abbreviations (`DIN`, `zł`, `S/`) and
+ * descriptive entries (`K or Ks (pl.)`) are not signs.
+ */
+const currencySignByCode = new Map<string, string>(
+  CURRENCIES.flatMap(({ code, symbol }) => {
+    if (!symbol || /\s/.test(symbol) || !/\p{Sc}/u.test(symbol)) return [];
+    const codes = currencies.get(symbol);
+    return codes?.length === 1 && codes[0] === code ? [[code, symbol] as const] : [];
+  }),
+);
+
+/** Sign written before an amount of the currency, e.g. `$` for USD; none for CHF or JPY. */
+export function getCurrencySign(code: string): string | undefined {
+  return currencySignByCode.get(code.toUpperCase());
+}
+
+/**
  * Returns canonical unit code (ISO currency or measurement unit spelling).
  * Case insensitive but returns multiple variants when ambiguity met.
  * E.g. "MS" can be either "Ms" or "ms".
