@@ -588,7 +588,7 @@ body {
 
 @layer theme {
   :root {
-    --hue: var(--compio-hue, 115);
+    --hue: var(--compio-hue, 110);
 
     --shadow-sm:
       0 1px 3px rgb(3 7 18 / 8%),

@@ -14,7 +14,7 @@
      * functions take a third hue; the selection uses the exact complement (+180°).
      * Set `--compio-hue` on an ancestor to recolour.
      */
-    --hue: var(--compio-hue, 115);
+    --hue: var(--compio-hue, 110);
     --keyword-hue: calc(var(--hue) + 175);
     --function-hue: calc(var(--hue) + 275);
     --selection-hue: calc(var(--hue) + 180);

@@ -7,7 +7,7 @@ export type HuePreset = { id: string; label: string; hue: number }
 
 /** Colour switcher choices. Every theme colour is derived from one hue. */
 export const HUE_PRESETS: readonly HuePreset[] = [
-  { id: 'olive', label: 'Olive', hue: 115 },
+  { id: 'olive', label: 'Olive', hue: 110 },
   { id: 'teal', label: 'Teal', hue: 190 },
   { id: 'blue', label: 'Blue', hue: 255 },
   { id: 'violet', label: 'Violet', hue: 295 },
@@ -15,7 +15,7 @@ export const HUE_PRESETS: readonly HuePreset[] = [
   { id: 'amber', label: 'Amber', hue: 70 },
 ]
 
-export const DEFAULT_HUE = 115
+export const DEFAULT_HUE = 110
 
 /** Background lightness and chroma per scheme; keep in sync with `pwa-styles.css`. */
 const BACKGROUND_LC: Record<ColorScheme, [l: number, c: number]> = {
