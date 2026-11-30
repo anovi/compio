@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — [FUTURE DATE]
+
+### Added
+
+- The `£` symbol is now supported and interpreted as GBP—for example, `£20`, `20£`, and `£ 20`.
+
 ## 0.2.0 — 2026-09-27
 
 ### Added
