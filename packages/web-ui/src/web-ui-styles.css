@@ -84,6 +84,12 @@ button.primary {
   display: none;
 }
 
+/* Same opening animation as the desktop dropdown menu (keyframes below). */
+.popup-menu:not([hidden]) {
+  transform-origin: top right;
+  animation: dropdown-menu-desktop-in 160ms ease-out;
+}
+
 .popup-menu__item {
   display: flex;
   align-items: center;
