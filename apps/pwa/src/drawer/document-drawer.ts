@@ -41,6 +41,8 @@ export class DocumentDrawer {
     this.backdrop = backdrop
 
     this.backdrop.addEventListener('click', () => this.close())
+    // iOS Safari only applies :active (the press effect) when touch listeners exist.
+    this.list.addEventListener('touchstart', () => {}, { passive: true })
     this.setOpen(false)
   }
 
@@ -63,9 +65,16 @@ export class DocumentDrawer {
       date.className = 'documents-list__date'
       date.textContent = this.formatDate(doc)
 
-      button.append(title, date)
+      const content = document.createElement('span')
+      content.className = 'documents-list__content'
+      content.append(title, date)
+
+      button.append(content)
       button.addEventListener('click', () => {
         button.blur()
+        // Move the selection right away so it shows while the drawer slides out.
+        this.list.querySelector('.documents-list__button.is-active')?.classList.remove('is-active')
+        button.classList.add('is-active')
         void this.ctx.documents.open(doc.id)
         this.close()
       })

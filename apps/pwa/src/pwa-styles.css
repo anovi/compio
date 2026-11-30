@@ -158,8 +158,10 @@ body {
   width: min(420px, 92vw);
   z-index: var(--z-layer-drawer);
   transform: translateX(-100%);
-  transition: transform 180ms ease-out;
-  transition-duration: 100ms;
+  /* Closing: gentle ease-in-out, slightly quicker than opening. */
+  transition:
+    transform var(--drawer-close-duration) var(--drawer-close-easing),
+    box-shadow var(--drawer-close-duration) var(--drawer-close-easing);
   background: var(--background);
   border-right: 1px solid var(--border-1);
   display: flex;
@@ -171,6 +173,9 @@ body {
 #documents-drawer.is-open {
   transform: translateX(0);
   box-shadow: var(--shadow-lg);
+  /* Opening: glides in and settles softly. */
+  transition-duration: var(--drawer-open-duration);
+  transition-timing-function: var(--drawer-open-easing);
 }
 
 #documents-backdrop {
@@ -180,12 +185,14 @@ body {
   background: color-mix(in srgb, var(--background) 50%, transparent);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease-out;
+  transition: opacity var(--drawer-close-duration) var(--drawer-close-easing);
 }
 
 #documents-backdrop.is-open {
   opacity: 1;
   pointer-events: auto;
+  transition-duration: var(--drawer-open-duration);
+  transition-timing-function: var(--drawer-open-easing);
 }
 
 .documents-drawer__header {
@@ -215,25 +222,61 @@ body {
   text-align: left;
   cursor: pointer;
   font: inherit;
+  display: block;
+  transition:
+    background-color 220ms ease,
+    border-radius 220ms ease;
+  /* No Safari tap flash, long-press callout or text selection on touch. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+  /* Only real pointers get hover; on touch it sticks after a tap. */
+  @media (hover: hover) {
+    &:hover {
+      border-radius: 6px;
+      background-color: color-mix(in oklch, var(--background) 97%, black);
+    }
+  }
+  /* Press: background keeps the full row size; only the content sinks in,
+     quickly on press and with a gentle spring on release. */
+  &:active {
+    border-radius: 6px;
+    background-color: color-mix(in oklch, var(--background) 92%, var(--text-primary));
+    transition-duration: 90ms;
+    transition-timing-function: ease-out;
+  }
+  &:active .documents-list__content {
+    scale: 0.96;
+    transition-duration: 90ms;
+    transition-timing-function: ease-out;
+    @media (prefers-reduced-motion: reduce) {
+      scale: none;
+    }
+  }
+  &.is-active:active {
+    background-color: color-mix(in oklch, var(--editor-result-bg) 88%, var(--editor-result));
+  }
+}
+
+.documents-list__content {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  transition: background 200ms ease;
-  &:hover {
-    background-color: color-mix(in oklch, var(--background) 97%, black);
-  }
+  transform-origin: 30% 50%;
+  transition: scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Selected State */
 .documents-list__button.is-active {
   border-radius: 6px;
   position: relative;
-  background-color: var(--accent);
+  background-color: var(--editor-result-bg);
   border-color: transparent;
-  color: var(--on-accent-primary);
+  color: var(--editor-result);
   & .documents-list__date {
-    color: var(--on-accent-secondary);
+    color: color-mix(in oklch, var(--editor-result) 70%, var(--editor-result-bg));
   }
   & .documents-list__date:after {
     /* content: "Current"; */
@@ -325,9 +368,13 @@ body {
   display: block;
 }
 
-.pwa-editor .cm-document-controls__button:is(:hover, :focus-visible) {
-  color: var(--text-primary);
-  background: var(--surface-2);
+/* Hover and keyboard focus only on devices with a mouse or trackpad.
+   On touch, iOS keeps :hover (and can keep focus) on the tapped button. */
+@media (hover: hover) and (pointer: fine) {
+  .pwa-editor .cm-document-controls__button:is(:hover, :focus-visible) {
+    color: var(--text-primary);
+    background: var(--surface-2);
+  }
 }
 
 .pwa-editor .cm-document-controls__button:disabled {
@@ -339,9 +386,11 @@ body {
   }
 }
 
-.pwa-editor .cm-document-controls__button:disabled:is(:hover, :focus-visible) {
-  color: var(--icon-color);
-  background: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .pwa-editor .cm-document-controls__button:disabled:is(:hover, :focus-visible) {
+    color: var(--icon-color);
+    background: transparent;
+  }
 }
 
 .pwa-editor .cm-empty-editor-overlay {
@@ -493,6 +542,11 @@ body {
     --z-layer-drawer: 1010;
     --z-layer-floating: 9999;
 
+    --drawer-open-duration: 440ms;
+    --drawer-open-easing: cubic-bezier(0.22, 1, 0.36, 1);
+    --drawer-close-duration: 340ms;
+    --drawer-close-easing: cubic-bezier(0.45, 0, 0.25, 1);
+
     --button-bg: var(--accent);
     --button-fg: var(--on-accent-primary);
     --button-hover-bg: color-mix(in oklch, var(--accent) 90%, black);
@@ -579,6 +633,10 @@ body {
       0 12px 9px rgb(3 7 18 / 13%),
       0 20px 15px rgb(3 7 18 / 9%),
       0 32px 24px rgb(3 7 18 / 4%);
+
+    /* Same as in editor styles */
+    --editor-result: oklch(0.91 0.11 var(--hue));
+    --editor-result-bg: oklch(0.29 0.04 var(--hue));
   }
 
   [data-theme="light"] {
@@ -615,6 +673,8 @@ body {
       0 30px 24px rgb(3 7 18 / 2%);
 
     /* Same as in editor styles */
+    --editor-result: oklch(0.35 0.085 var(--hue));
+    --editor-result-bg: oklch(0.935 0.07 var(--hue));
     --tooltip-bg: var(--surface-2);
     --tooltip-shadow: 0 0 0 1px rgb(255 255 255 / 90%), 0 0 0 2px rgb(0 0 0 / 12%), var(--shadow-md);
   }
@@ -641,6 +701,15 @@ body {
 
     .cm-scroller {
       overflow: hidden;
+    }
+  }
+}
+
+@layer theme {
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --drawer-open-duration: 120ms;
+      --drawer-close-duration: 120ms;
     }
   }
 }
