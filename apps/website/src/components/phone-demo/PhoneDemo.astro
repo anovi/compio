@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets'
+import keyboardImage from '../../assets/Keyboard-iPhone.png'
 import type { PhoneDemoScene } from './phone-demo'
 
 /**
@@ -50,10 +52,15 @@ const { id, scenes, label, cropped = false, class: className } = Astro.props
           <pre class="phone-demo__fallback">{scenes[0]?.document}</pre>
         </div>
 
-        {/* Placeholder until the keyboard artwork is ready. */}
-        <div class="phone-demo__keyboard" aria-hidden="true">
-          <span>Keyboard</span>
-        </div>
+        <Image
+          class="phone-demo__keyboard"
+          src={keyboardImage}
+          alt=""
+          aria-hidden="true"
+          widths={[400, keyboardImage.width]}
+          sizes="400px"
+          loading="eager"
+        />
       </div>
     </div>
   </div>
@@ -184,16 +191,12 @@ const { id, scenes, label, cropped = false, class: className } = Astro.props
       white-space: pre-wrap;
     }
 
+    /* The keyboard artwork keeps its own proportions at the bottom of the screen. */
     .phone-demo__keyboard {
-      display: flex;
+      display: block;
       flex: none;
-      align-items: center;
-      justify-content: center;
-      height: 34%;
-      background: var(--brand-color-surface-2);
-      color: var(--brand-color-text-secondary);
-      font-family: var(--website-font-sans);
-      font-size: 14px;
+      width: 100%;
+      height: auto;
     }
 
     @media (max-width: 520px) {
