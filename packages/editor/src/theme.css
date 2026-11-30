@@ -15,7 +15,7 @@
      * Set `--compio-hue` on an ancestor to recolour.
      */
     --hue: var(--compio-hue, 110);
-    --keyword-hue: calc(var(--hue) + 175);
+    --keyword-hue: calc(var(--hue) + 170);
     --function-hue: calc(var(--hue) + 275);
     --selection-hue: calc(var(--hue) + 180);
     --z-layer-overlay: 900;
