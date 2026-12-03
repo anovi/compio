@@ -2,28 +2,17 @@
 /** The site-wide header. It stays pinned to the top of the viewport. */
 interface Props {
   /**
-   * Id of a dark section the header overlaps at the top of the page. The
-   * header is transparent with inverse colors while it sits over that section
-   * and switches to the default tone once it scrolls past it.
+   * Lay the header over the top of the first section, so that section's
+   * background shows through the header's translucent backdrop.
    */
-  inverseOver?: string
+  overlay?: boolean
   class?: string
 }
 
-const { inverseOver, class: className } = Astro.props
+const { overlay = false, class: className } = Astro.props
 ---
 
-<header
-  class:list={[
-    'site-header',
-    {
-      'site-header--inverse': Boolean(inverseOver),
-      'site-header--overlay': Boolean(inverseOver),
-    },
-    className,
-  ]}
-  data-inverse-over={inverseOver}
->
+<header class:list={['site-header', { 'site-header--overlay': overlay }, className]}>
   <div class="site-container site-header__inner">
     <a class="site-header__brand" href="/">Compio</a>
     <nav class="site-header__nav" aria-label="Main">
@@ -39,8 +28,9 @@ const { inverseOver, class: className } = Astro.props
       top: 0;
       /* Above CodeMirror's sticky panels (z-index 300) in embedded editors. */
       z-index: 400;
-      background-color: var(--website-background);
-      transition: background-color 200ms ease;
+      background-color: color-mix(in oklch, var(--website-background) 60%, transparent);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      backdrop-filter: blur(16px) saturate(1.4);
       --site-header-brand-color: var(--website-text-strong);
       --site-header-link-color: var(--website-text-secondary);
       --site-header-link-hover-color: var(--website-text-strong);
@@ -49,20 +39,6 @@ const { inverseOver, class: className } = Astro.props
     /* Overlap the section below so its background shows through the header. */
     .site-header--overlay {
       margin-bottom: calc(-1 * var(--website-header-height));
-    }
-
-    .site-header--inverse {
-      --site-header-brand-color: var(--website-inverse-text);
-      --site-header-link-color: var(--website-inverse-text-secondary);
-      --site-header-link-hover-color: var(--website-inverse-text);
-      /* Accent buttons in the header turn light over dark sections. */
-      --website-accent: var(--website-inverse-action-background);
-      --website-accent-hover: color-mix(in srgb, var(--website-inverse-action-background) 88%, var(--website-inverse-accent));
-      --brand-color-on-accent-primary: var(--website-inverse-action-text);
-    }
-
-    .site-header--overlay.site-header--inverse {
-      background-color: transparent;
     }
 
     .site-header__inner {
@@ -80,7 +56,6 @@ const { inverseOver, class: className } = Astro.props
       font-weight: 700;
       letter-spacing: -0.01em;
       text-decoration: none;
-      transition: color 200ms ease;
     }
 
     .site-header__brand:hover { color: var(--site-header-brand-color); }
@@ -90,19 +65,6 @@ const { inverseOver, class: className } = Astro.props
       align-items: center;
       gap: 24px;
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      .site-header,
-      .site-header__brand { transition: none; }
-    }
   }
 </style>
 
-<script>
-  import { initializeHeaderTone } from './header-tone'
-
-  const cleanupHeaderTone = initializeHeaderTone()
-  window.addEventListener('pagehide', (event) => {
-    if (!event.persisted) cleanupHeaderTone()
-  }, { once: true })
-</script>

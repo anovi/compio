@@ -1,5 +1,5 @@
 ---
-import '@fontsource-variable/figtree/wght.css'
+import '@fontsource/oranienbaum/400.css'
 import '../styles/global.css'
 import SiteFooter from '../components/site-footer/SiteFooter.astro'
 import * as SiteHeader from '../components/site-header'
@@ -15,19 +15,16 @@ interface Props {
    * can span the full viewport width.
    */
   variant?: 'page' | 'landing'
-  /**
-   * Id of a dark section at the top of the page. The header overlaps it with
-   * a transparent background and inverse colors until it scrolls past it.
-   */
-  headerInverseOver?: string
+  /** Lay the header over the page's first section. */
+  headerOverlay?: boolean
 }
 
-const { title, description, mainClass, variant = 'page', headerInverseOver } = Astro.props
+const { title, description, mainClass, variant = 'page', headerOverlay = false } = Astro.props
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <!-- Fix the cascade layer order before any bundled stylesheet can declare a layer first. -->
@@ -35,14 +32,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
-    <script is:inline>
-      document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
-    </script>
   </head>
   <body>
-    <SiteHeader.Root inverseOver={headerInverseOver}>
+    <SiteHeader.Root overlay={headerOverlay}>
       <SiteHeader.Link href="/docs" current={currentPath === '/docs'}>User manual</SiteHeader.Link>
       <SiteHeader.Link href="/prices" current={currentPath === '/prices'}>Prices</SiteHeader.Link>
       <Button href={APP_URL}>Open Compio</Button>

@@ -14,7 +14,7 @@ const { id, eyebrow, title, class: className } = Astro.props
 <section class:list={['cta-block', className]} id={id} aria-labelledby={`${id}-title`}>
   <div class="site-container cta-block__inner">
     <div class="cta-block__copy">
-      <Eyebrow tone="inverse">{eyebrow}</Eyebrow>
+      <Eyebrow>{eyebrow}</Eyebrow>
       <h2 id={`${id}-title`}>{title}</h2>
       <slot />
     </div>
@@ -25,8 +25,8 @@ const { id, eyebrow, title, class: className } = Astro.props
 <style>
   @layer components {
     .cta-block {
-      background: var(--website-inverse-background);
-      color: var(--website-inverse-text-secondary);
+      background: var(--website-highlight-soft);
+      color: var(--website-text-primary);
     }
 
     .cta-block__inner {
@@ -47,11 +47,10 @@ const { id, eyebrow, title, class: className } = Astro.props
 
     h2 {
       margin: 0;
-      color: var(--website-inverse-text);
-      font-size: clamp(40px, 5vw, 64px);
-      font-weight: 600;
-      line-height: 1.02;
-      letter-spacing: -0.02em;
+      color: var(--website-text-strong);
+      font-size: clamp(36px, 3.8vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
     }
 
     .cta-block__media { min-width: 0; }

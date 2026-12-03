@@ -15,7 +15,7 @@
     "@compio/calculator": "*",
     "@compio/editor": "*",
     "@compio/web-ui": "*",
-    "@fontsource-variable/figtree": "5.2.10",
+    "@fontsource/oranienbaum": "5.3.0",
     "astro": "7.3.5",
     "satteri": "0.10.5"
   },

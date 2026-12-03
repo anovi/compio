@@ -60,14 +60,13 @@ function initializePhoneDemo(figure: HTMLElement): () => void {
     document.querySelectorAll<HTMLButtonElement>(`[data-hero-chapters="${CSS.escape(figure.id)}"] [data-scene]`),
   )
 
-  const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   host.replaceChildren()
   const editor: EditorInstance = createEditor({
     parent: host,
     doc: '',
-    isDark: colorScheme.matches,
+    isDark: false,
     // Read-only keeps the editor from taking focus, so visitors scroll the page
     // freely over the phone; the demo still types by dispatching changes.
     readOnly: true,
@@ -203,17 +202,12 @@ function initializePhoneDemo(figure: HTMLElement): () => void {
   })
   observer.observe(figure)
 
-  function syncColorScheme(event: MediaQueryListEvent) {
-    editor.setColorScheme(event.matches)
-  }
-
   function syncReducedMotion() {
     stopTimer()
     showScene(sceneIndex)
     resume()
   }
 
-  colorScheme.addEventListener('change', syncColorScheme)
   reducedMotion.addEventListener('change', syncReducedMotion)
 
   showScene(0)
@@ -222,7 +216,6 @@ function initializePhoneDemo(figure: HTMLElement): () => void {
     stopTimer()
     observer.disconnect()
     for (const removeHandler of chapterHandlers) removeHandler()
-    colorScheme.removeEventListener('change', syncColorScheme)
     reducedMotion.removeEventListener('change', syncReducedMotion)
     editor.destroy()
   }

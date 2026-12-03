@@ -5,44 +5,34 @@
 
 @layer theme {
   :root {
-    color-scheme: light dark;
-    --website-font-sans: 'Figtree Variable', var(--brand-font-sans);
+    color-scheme: light;
+    --website-font-sans: var(--brand-font-sans);
     --website-font-mono: var(--brand-font-mono);
+    --website-font-display: 'Oranienbaum', Georgia, 'Times New Roman', serif;
 
-    --website-background: #f8f8f6;
-    --website-text-strong: #031717;
-    --website-text-primary: #3a4048;
-    --website-text-secondary: #67696d;
-    --website-text-tertiary: #85867f;
-    --website-border: #e6e6e0;
-    --website-surface: #e6e6e0;
-    --website-icon: #0f3d39;
-    --website-accent: var(--brand-color-accent);
-    --website-accent-hover: #11524e;
-    --website-accent-soft: #cce6df;
-    --website-focus-ring: #5ec9b6;
-    --website-editor-border: rgb(0 0 0 / 14%);
-    --website-divider: rgb(0 0 0 / 10%);
-
-    /* Deep green sections (hero, call to action) keep these in both color schemes. */
-    --website-inverse-background: #0f3d39;
-    --website-inverse-text: #ffffff;
-    --website-inverse-text-secondary: #d5e6e2;
-    --website-inverse-text-muted: #a8c4be;
-    --website-inverse-accent: #5ec9b6;
-    --website-inverse-track: rgb(255 255 255 / 18%);
-    --website-inverse-surface: rgb(255 255 255 / 7%);
-    --website-inverse-control: rgb(255 255 255 / 10%);
-    --website-inverse-action-background: #ffffff;
-    --website-inverse-action-text: #031717;
-
-    /* Static calculation samples mirror the editor's syntax colors. */
-    --website-syntax-base: #000000;
-    --website-syntax-label: var(--brand-color-accent);
-    --website-syntax-operator: #8a2aff;
-    --website-syntax-comment: #67696d;
-    --website-result-background: var(--brand-color-accent);
-    --website-result-text: var(--brand-color-on-accent-primary);
+    /*
+     * A light, warm palette taken from the editor's light theme (hue 110):
+     * olive ink, lime result highlights and a blue operator accent.
+     */
+    --website-hue: 110;
+    --website-background: oklch(0.99 0.004 var(--website-hue));
+    --website-text-strong: oklch(0.22 0.015 var(--website-hue));
+    --website-text-primary: oklch(0.34 0.012 var(--website-hue));
+    --website-text-secondary: oklch(0.5 0.018 var(--website-hue));
+    --website-text-tertiary: oklch(0.6 0.018 var(--website-hue));
+    --website-border: oklch(0.92 0.012 var(--website-hue));
+    --website-surface: oklch(0.965 0.008 var(--website-hue));
+    --website-highlight: oklch(0.935 0.07 var(--website-hue));
+    --website-highlight-soft: oklch(0.975 0.03 var(--website-hue));
+    --website-highlight-text: oklch(0.35 0.085 var(--website-hue));
+    --website-icon: oklch(0.42 0.09 var(--website-hue));
+    --website-accent: oklch(0.42 0.09 var(--website-hue));
+    --website-accent-hover: oklch(0.36 0.085 var(--website-hue));
+    --website-accent-soft: var(--website-highlight);
+    --website-operator: oklch(0.52 0.2 calc(var(--website-hue) + 105));
+    --website-focus-ring: var(--website-operator);
+    --website-editor-border: oklch(0.89 0.014 var(--website-hue));
+    --website-divider: oklch(0.92 0.012 var(--website-hue));
 
     --website-radius-sm: 6px;
     --website-radius-md: 16px;
@@ -61,28 +51,6 @@
     --website-space-6: 32px;
     --website-space-7: 48px;
     --website-space-8: 64px;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --website-background: #151719;
-      --website-text-strong: #f5f5f2;
-      --website-text-primary: #cfd2d5;
-      --website-text-secondary: #aeb0b4;
-      --website-text-tertiary: #83878a;
-      --website-border: rgb(255 255 255 / 12%);
-      --website-surface: #26342f;
-      --website-icon: #68c7bf;
-      --website-accent: #68c7bf;
-      --website-accent-hover: #8ad8d1;
-      --website-accent-soft: #254843;
-      --website-editor-border: var(--brand-color-border-2);
-      --website-divider: rgb(255 255 255 / 12%);
-      --website-syntax-base: #ffffff;
-      --website-syntax-label: var(--brand-color-accent-text);
-      --website-syntax-operator: #c59bff;
-      --website-syntax-comment: var(--brand-color-text-secondary);
-    }
   }
 
   @media (min-width: 521px) {
@@ -160,6 +128,9 @@
   h2,
   h3 {
     color: var(--website-text-strong);
+    /* Oranienbaum ships a single weight; bolder weights would be synthesised. */
+    font-family: var(--website-font-display);
+    font-weight: 400;
     letter-spacing: -0.01em;
     text-wrap: balance;
   }

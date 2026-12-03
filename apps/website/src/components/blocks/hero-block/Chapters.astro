@@ -51,7 +51,7 @@ const { demoId, chapters, label = 'Choose an example' } = Astro.props
       border: 0;
       border-radius: var(--website-radius-md);
       background: transparent;
-      color: var(--website-inverse-text-muted);
+      color: var(--website-text-tertiary);
       font: inherit;
       font-size: 22px;
       font-weight: 500;
@@ -62,11 +62,11 @@ const { demoId, chapters, label = 'Choose an example' } = Astro.props
       transition: background-color 150ms ease, color 150ms ease;
     }
 
-    .hero-chapters__item:hover { color: var(--website-inverse-text-secondary); }
+    .hero-chapters__item:hover { color: var(--website-text-primary); }
 
     .hero-chapters__item[aria-current='true'] {
-      background: var(--website-inverse-surface);
-      color: var(--website-inverse-text);
+      background: var(--website-highlight);
+      color: var(--website-highlight-text);
       font-weight: 600;
     }
 
@@ -79,10 +79,10 @@ const { demoId, chapters, label = 'Choose an example' } = Astro.props
       stroke-width: 2.5;
     }
 
-    .hero-chapters__track { stroke: var(--website-inverse-track); }
+    .hero-chapters__track { stroke: color-mix(in oklch, var(--website-highlight-text) 18%, transparent); }
 
     .hero-chapters__progress {
-      stroke: var(--website-inverse-accent);
+      stroke: var(--website-operator);
       stroke-dasharray: 1;
       stroke-dashoffset: calc(1 - var(--chapter-progress, 0));
       stroke-linecap: round;

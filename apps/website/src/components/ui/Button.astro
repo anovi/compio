@@ -2,14 +2,13 @@
 interface Props {
   href: string
   size?: 'md' | 'lg'
-  tone?: 'accent' | 'inverse'
   class?: string
 }
 
-const { href, size = 'md', tone = 'accent', class: className } = Astro.props
+const { href, size = 'md', class: className } = Astro.props
 ---
 
-<a class:list={['button', `button--${size}`, `button--${tone}`, className]} href={href}><slot /></a>
+<a class:list={['button', `button--${size}`, className]} href={href}><slot /></a>
 
 <style>
   @layer components {
@@ -21,9 +20,16 @@ const { href, size = 'md', tone = 'accent', class: className } = Astro.props
       border-radius: var(--website-radius-pill);
       font-size: 15px;
       font-weight: 500;
+      background: var(--website-accent);
+      color: var(--brand-color-on-accent-primary);
       text-decoration: none;
       white-space: nowrap;
       transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .button:hover {
+      background: var(--website-accent-hover);
+      color: var(--brand-color-on-accent-primary);
     }
 
     .button--md { height: 44px; }
@@ -32,26 +38,6 @@ const { href, size = 'md', tone = 'accent', class: className } = Astro.props
       height: 56px;
       padding: 0 32px;
       font-size: 18px;
-    }
-
-    .button--accent {
-      background: var(--website-accent);
-      color: var(--brand-color-on-accent-primary);
-    }
-
-    .button--accent:hover {
-      background: var(--website-accent-hover);
-      color: var(--brand-color-on-accent-primary);
-    }
-
-    .button--inverse {
-      background: var(--website-inverse-action-background);
-      color: var(--website-inverse-action-text);
-    }
-
-    .button--inverse:hover {
-      background: color-mix(in srgb, var(--website-inverse-action-background) 88%, var(--website-inverse-accent));
-      color: var(--website-inverse-action-text);
     }
 
     @media (prefers-reduced-motion: reduce) {

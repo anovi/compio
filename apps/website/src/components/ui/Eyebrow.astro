@@ -1,13 +1,12 @@
 ---
 interface Props {
-  tone?: 'default' | 'inverse'
   class?: string
 }
 
-const { tone = 'default', class: className } = Astro.props
+const { class: className } = Astro.props
 ---
 
-<p class:list={['eyebrow', `eyebrow--${tone}`, className]}><slot /></p>
+<p class:list={['eyebrow', className]}><slot /></p>
 
 <style>
   @layer components {
@@ -20,7 +19,5 @@ const { tone = 'default', class: className } = Astro.props
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
-
-    .eyebrow--inverse { color: var(--website-inverse-accent); }
   }
 </style>

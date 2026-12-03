@@ -1,6 +1,4 @@
 ---
-import { Sunlight } from '../../sunlight'
-
 interface Props {
   id?: string
   class?: string
@@ -10,8 +8,6 @@ const { id, class: className } = Astro.props
 ---
 
 <section class:list={['hero-block', className]} id={id}>
-  <Sunlight />
-
   <div class="site-container hero-block__body">
     <div class="hero-block__copy">
       <slot />
@@ -31,8 +27,13 @@ const { id, class: className } = Astro.props
       overflow: hidden;
       /* Leave room for the sticky header that overlaps the hero. */
       padding-top: var(--website-header-height);
-      background: var(--website-inverse-background);
-      color: var(--website-inverse-text);
+      /* A faint lime wash fading into the page, like a result highlight. */
+      background: linear-gradient(
+        180deg,
+        var(--website-highlight-soft) 0%,
+        var(--website-background) 100%
+      );
+      color: var(--website-text-primary);
     }
 
     .hero-block__body {

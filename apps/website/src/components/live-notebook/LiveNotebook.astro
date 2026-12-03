@@ -35,7 +35,6 @@ const { document, label, hint = 'Edit any number', showBar = true, class: classN
   import { initializeRatesStore } from '@compio/calculator'
   import { createEditor, type EditorInstance } from '@compio/editor'
 
-  const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
   const editorRoots = document.querySelectorAll<HTMLElement>('[data-compio-example]')
   const editors: EditorInstance[] = []
 
@@ -45,26 +44,18 @@ const { document, label, hint = 'Edit any number', showBar = true, class: classN
     editors.push(createEditor({
       parent: editorRoot,
       doc,
-      isDark: colorScheme.matches,
+      isDark: false,
       mobileToolbar: false,
     }))
   }
 
   if (editors.length > 0) void initializeRatesStore()
 
-  function syncColorScheme(event: MediaQueryListEvent) {
-    document.documentElement.dataset.theme = event.matches ? 'dark' : 'light'
-    for (const editor of editors) editor.setColorScheme(event.matches)
-  }
-
-  colorScheme.addEventListener('change', syncColorScheme)
-
   window.addEventListener('pagehide', (event) => {
     // A persisted page is restored from the back/forward cache without
     // rerunning this script, so keep its editors alive.
     if (event.persisted) return
 
-    colorScheme.removeEventListener('change', syncColorScheme)
     for (const editor of editors) editor.destroy()
   })
 </script>
