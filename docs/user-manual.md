@@ -1,4 +1,4 @@
-# Compio User Manual
+# Compio user manual
 
 Compio is a notebook-style editor for everyday math. Each line is either a calculation or a variable assignment; results appear at the end of the line as you type.
 

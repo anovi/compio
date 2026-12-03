@@ -6,7 +6,9 @@
 @layer theme {
   :root {
     color-scheme: light;
-    --website-font-sans: var(--brand-font-sans);
+    --website-font-sans: 'Noto Sans Variable', var(--brand-font-sans);
+    /* Noto Sans has a width axis (62.5–100%); a slightly narrower cut sits better beside the display serif. */
+    --website-font-sans-width: 90%;
     --website-font-mono: var(--brand-font-mono);
     --website-font-display: 'Oranienbaum', Georgia, 'Times New Roman', serif;
 
@@ -31,6 +33,8 @@
     --website-accent-soft: var(--website-highlight);
     --website-operator: oklch(0.52 0.2 calc(var(--website-hue) + 105));
     --website-focus-ring: var(--website-operator);
+    /* Matches the embedded editor's light `--background`, so editor cards read as one surface. */
+    --website-editor-background: oklch(0.985 0.003 var(--website-hue));
     --website-editor-border: oklch(0.89 0.014 var(--website-hue));
     --website-divider: oklch(0.92 0.012 var(--website-hue));
 
@@ -89,6 +93,7 @@
 @layer base {
   :root {
     font-family: var(--website-font-sans);
+    font-stretch: var(--website-font-sans-width);
     background: var(--website-background);
     color: var(--website-text-primary);
     font-size: 16px;
@@ -367,7 +372,7 @@
     overflow: hidden;
     border: 1px solid var(--website-editor-border);
     border-radius: 10px;
-    background: var(--brand-color-background);
+    background: var(--website-editor-background);
   }
 
   .docs-content pre {

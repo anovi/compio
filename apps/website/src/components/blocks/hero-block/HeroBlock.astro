@@ -37,11 +37,9 @@ const { id, class: className } = Astro.props
     }
 
     .hero-block__body {
-      --hero-block-padding-bottom: 96px;
-
       position: relative;
       display: grid;
-      padding: 48px 0 var(--hero-block-padding-bottom);
+      padding: 48px 0 0;
       gap: 48px;
     }
 
@@ -53,18 +51,35 @@ const { id, class: className } = Astro.props
       min-width: 0;
     }
 
-    /* Media sits on the hero's bottom edge, so a tall image can run off it. */
     .hero-block__media {
-      align-self: end;
       min-width: 0;
-      margin-bottom: calc(-1 * var(--hero-block-padding-bottom));
+    }
+
+    /*
+     * On phones the media moves up under the title: the copy's other items
+     * (such as the call to action) follow below it.
+     */
+    @media (max-width: 520px) {
+      .hero-block__body {
+        padding-bottom: 64px;
+        gap: 32px;
+      }
+
+      .hero-block__copy { display: contents; }
+
+      .hero-block__copy > :global(*) { order: 2; }
+
+      .hero-block__copy > :global(:first-child) { order: 0; }
+
+      .hero-block__media { order: 1; }
     }
 
     /* On wide screens the media sits beside the copy. */
     @media (min-width: 1200px) {
       .hero-block__body {
         grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
-        align-items: center;
+        /* The media's top edge lines up with the title's. */
+        align-items: start;
       }
     }
   }

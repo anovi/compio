@@ -6,13 +6,26 @@ interface Props {
    * background shows through the header's translucent backdrop.
    */
   overlay?: boolean
+  /**
+   * Id of a section the header overlaps at the top of the page. While it does,
+   * the header's buttons are outlined instead of filled, so they don't compete
+   * with that section; they fill once the section scrolls past.
+   */
+  quietOver?: string
   class?: string
 }
 
-const { overlay = false, class: className } = Astro.props
+const { overlay = false, quietOver, class: className } = Astro.props
 ---
 
-<header class:list={['site-header', { 'site-header--overlay': overlay }, className]}>
+<header
+  class:list={[
+    'site-header',
+    { 'site-header--overlay': overlay, 'site-header--quiet': Boolean(quietOver) },
+    className,
+  ]}
+  data-quiet-over={quietOver}
+>
   <div class="site-container site-header__inner">
     <a class="site-header__brand" href="/">Compio</a>
     <nav class="site-header__nav" aria-label="Main">
@@ -28,9 +41,15 @@ const { overlay = false, class: className } = Astro.props
       top: 0;
       /* Above CodeMirror's sticky panels (z-index 300) in embedded editors. */
       z-index: 400;
-      background-color: color-mix(in oklch, var(--website-background) 60%, transparent);
-      -webkit-backdrop-filter: blur(16px) saturate(1.4);
-      backdrop-filter: blur(16px) saturate(1.4);
+      /*
+       * A light wash of the color underneath plus a blur. The wash takes the
+       * color of what the header sits on, so it blends in instead of lifting it.
+       */
+      --site-header-tint: var(--website-background);
+      background-color: color-mix(in oklch, var(--site-header-tint) 60%, transparent);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      transition: background-color 200ms ease;
       --site-header-brand-color: var(--website-text-strong);
       --site-header-link-color: var(--website-text-secondary);
       --site-header-link-hover-color: var(--website-text-strong);
@@ -39,6 +58,16 @@ const { overlay = false, class: className } = Astro.props
     /* Overlap the section below so its background shows through the header. */
     .site-header--overlay {
       margin-bottom: calc(-1 * var(--website-header-height));
+    }
+
+    /* Outlined buttons, and a tint matching the section, while over the quiet section. */
+    .site-header--quiet {
+      /* The top of the hero's lime wash, which the header sits on at scroll 0. */
+      --site-header-tint: var(--website-highlight-soft);
+      --button-background: transparent;
+      --button-hover-background: var(--website-highlight-soft);
+      --button-color: var(--website-accent);
+      --button-border: color-mix(in oklch, var(--website-accent) 45%, transparent);
     }
 
     .site-header__inner {
@@ -67,4 +96,13 @@ const { overlay = false, class: className } = Astro.props
     }
   }
 </style>
+
+<script>
+  import { initializeHeaderQuiet } from './header-quiet'
+
+  const cleanupHeaderQuiet = initializeHeaderQuiet()
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) cleanupHeaderQuiet()
+  }, { once: true })
+</script>
 

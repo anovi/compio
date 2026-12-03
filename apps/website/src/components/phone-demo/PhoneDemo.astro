@@ -94,12 +94,35 @@ const { id, scenes, label, cropped = false, class: className } = Astro.props
      * leaves the shadow intact at the top and sides.
      */
     .phone-demo--cropped .phone-demo__frame {
-      height: calc(
+      /* height: calc(
         ((var(--phone-demo-device-width) - 2 * var(--phone-demo-bezel)) * 844 / 390 + 2 * var(--phone-demo-bezel))
         * 2 / 3
-      );
+      ); */
       align-items: flex-start;
       clip-path: inset(-120px -120px 0);
+    }
+
+    /* The phone fades into the section background towards its bottom edge. */
+    .phone-demo--cropped .phone-demo__device {
+      mask-image: linear-gradient(to bottom, #000 40%, transparent 92%);
+      mask-image: linear-gradient(#ffff 0%, #ffff 61%, #0000 90%, #0000 100%);
+    }
+
+    /*
+     * On phones keep only the top half: the frame is cut at half the device's
+     * height and the fade ends right at that cut.
+     */
+    @media (max-width: 520px) {
+      .phone-demo--cropped .phone-demo__frame {
+        height: calc(
+          ((var(--phone-demo-device-width) - 2 * var(--phone-demo-bezel)) * 844 / 390 + 2 * var(--phone-demo-bezel))
+          / 2
+        );
+      }
+
+      .phone-demo--cropped .phone-demo__device {
+        mask-image: linear-gradient(#ffff 0%, #ffff 25%, #0000 48%, #0000 100%);
+      }
     }
 
     .phone-demo__device {
@@ -108,9 +131,9 @@ const { id, scenes, label, cropped = false, class: className } = Astro.props
       padding: var(--phone-demo-bezel);
       border-radius: var(--phone-demo-radius);
       background: #1b1712;
-      box-shadow:
+      /* box-shadow:
         inset 0 0 0 1px rgb(255 255 255 / 14%),
-        0 32px 80px -24px rgb(40 40 0 / 28%);
+        0 32px 80px -24px rgb(40 40 0 / 28%); */
     }
 
     .phone-demo__screen {
@@ -120,7 +143,7 @@ const { id, scenes, label, cropped = false, class: className } = Astro.props
       overflow: hidden;
       aspect-ratio: 390 / 844;
       border-radius: calc(var(--phone-demo-radius) - var(--phone-demo-bezel));
-      background: var(--brand-color-background);
+      background: var(--website-editor-background);
       color: var(--brand-color-text-primary);
     }
 

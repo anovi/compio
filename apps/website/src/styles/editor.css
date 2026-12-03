@@ -16,7 +16,7 @@
             padding: 6px 10px;
             border: 1px solid var(--brand-color-border-2);
             border-top: 0;
-            background: var(--brand-color-background);
+            background: var(--website-editor-background);
             color: var(--brand-color-text-secondary);
             font: inherit;
             cursor: pointer;
