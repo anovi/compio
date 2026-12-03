@@ -39,7 +39,7 @@ const { demoId, chapters, label = 'Choose an example' } = Astro.props
       width: calc(100% + 18px);
       max-width: 460px;
       margin-left: -18px;
-      gap: 4px;
+      gap: var(--website-space-1);
     }
 
     .hero-chapters__item {
@@ -47,7 +47,7 @@ const { demoId, chapters, label = 'Choose an example' } = Astro.props
       width: 100%;
       align-items: center;
       padding: 14px 18px;
-      gap: 16px;
+      gap: var(--website-space-3);
       border: 0;
       border-radius: var(--website-radius-md);
       background: transparent;

@@ -25,8 +25,6 @@ const { id, class: className } = Astro.props
       position: relative;
       isolation: isolate;
       overflow: hidden;
-      /* Leave room for the sticky header that overlaps the hero. */
-      padding-top: var(--website-header-height);
       /* A faint lime wash fading into the page, like a result highlight. */
       background: linear-gradient(
         180deg,
@@ -36,18 +34,27 @@ const { id, class: className } = Astro.props
       color: var(--website-text-primary);
     }
 
+    /*
+     * Leaves room for the sticky header that overlaps the hero. A spacer rather
+     * than padding, so the page's spacing utilities can add to it.
+     */
+    .hero-block::before {
+      display: block;
+      height: var(--website-header-height);
+      content: '';
+    }
+
     .hero-block__body {
       position: relative;
       display: grid;
-      padding: 48px 0 0;
-      gap: 48px;
+      gap: var(--website-space-6);
     }
 
     .hero-block__copy {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 40px;
+      gap: var(--website-space-6);
       min-width: 0;
     }
 
@@ -60,11 +67,6 @@ const { id, class: className } = Astro.props
      * (such as the call to action) follow below it.
      */
     @media (max-width: 520px) {
-      .hero-block__body {
-        padding-bottom: 64px;
-        gap: 32px;
-      }
-
       .hero-block__copy { display: contents; }
 
       .hero-block__copy > :global(*) { order: 2; }

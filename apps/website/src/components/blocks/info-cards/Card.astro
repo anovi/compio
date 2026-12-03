@@ -26,7 +26,7 @@ const { title, id, wide = false } = Astro.props
       align-items: center;
       min-width: 0;
       padding: 28px 32px;
-      gap: 24px;
+      gap: var(--website-space-4);
       border: 1px solid var(--website-border);
       border-radius: var(--website-radius-lg);
       scroll-margin-top: 24px;
@@ -39,7 +39,7 @@ const { title, id, wide = false } = Astro.props
       flex: 1 1 240px;
       flex-direction: column;
       min-width: 0;
-      gap: 6px;
+      gap: var(--website-space-1);
     }
 
     h2 {

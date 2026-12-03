@@ -139,7 +139,7 @@ const savedCalculations: SavedListItem[] = [
   headerOverlay
   headerQuietOver="hero"
 >
-  <HeroBlock.Root id="hero">
+  <HeroBlock.Root id="hero" class="pt-7">
     <HeroBlock.Title>A calculator that works like a notebook.</HeroBlock.Title>
     <HeroBlock.Chapters demoId="hero-demo" chapters={heroScenes} />
     <CallToAction href={APP_URL} note="No account required. Works offline.">Open the app</CallToAction>
@@ -152,7 +152,7 @@ const savedCalculations: SavedListItem[] = [
     />
   </HeroBlock.Root>
 
-  <InfoCards.Root>
+  <InfoCards.Root class="mt-7">
     <InfoCards.Card title="On your computer and your phone" wide>
       Install Compio and use it like a regular app.
       <PlatformList slot="icon" />
@@ -163,20 +163,21 @@ const savedCalculations: SavedListItem[] = [
     </InfoCards.Card>
   </InfoCards.Root>
 
-  <!-- <FeatureBlock.Root id="desktop" eyebrow="Desktop" title="Plenty of room on a big screen">
+  <!-- <FeatureBlock.Root class="mt-8" id="desktop" eyebrow="Desktop" title="Plenty of room on a big screen">
     <AppScreenshot
       src={desktopScreenshot}
       alt="Compio desktop app with a trip planning notebook: daily hotel, food and transit costs multiplied by 14 days and totalled in euros"
     />
   </FeatureBlock.Root> -->
 
-  <FeatureBlock.Root id="units" eyebrow="Units & currencies" title="Convert without breaking your train of thought">
+  <FeatureBlock.Root class="mt-8" id="units" eyebrow="Units & currencies" title="Convert without breaking your train of thought">
     <FeatureBlock.Grid>
       <FeatureBlock.Item>
         <FeatureBlock.Title>Currencies</FeatureBlock.Title>
         <FeatureBlock.Lead>Plan a trip abroad and count in several currencies at once. Compio converts them using the latest exchange rates.</FeatureBlock.Lead>
         <LiveNotebook
           slot="media"
+          showBar={false}
           document={currencyExample}
           label="Interactive Compio notebook adding a train ticket in euros, a hostel in dinars and a dinner in dollars, totalled in euros"
         />
@@ -186,6 +187,7 @@ const savedCalculations: SavedListItem[] = [
         <FeatureBlock.Title>Units</FeatureBlock.Title>
         <FeatureBlock.Lead>Mix kilometres, litres, kilograms and more, then write “in” to get the unit you need.</FeatureBlock.Lead>
         <LiveNotebook
+          showBar={false}
           slot="media"
           document={conversionExample}
           label="Interactive Compio notebook converting a ride's distance to miles, fuel to gallons and its cost to dollars"
@@ -194,12 +196,13 @@ const savedCalculations: SavedListItem[] = [
     </FeatureBlock.Grid>
   </FeatureBlock.Root>
 
-  <FeatureBlock.Root id="everyday" eyebrow="Everyday math" title="Write it down the way you think it">
+  <FeatureBlock.Root class="mt-8" id="everyday" eyebrow="Everyday math" title="Write it down the way you think it">
     <FeatureBlock.Grid>
       <FeatureBlock.Item>
         <FeatureBlock.Title>Split the bill</FeatureBlock.Title>
         <FeatureBlock.Lead>List what you ordered, total it with sum(), add a tip and divide by the number of people.</FeatureBlock.Lead>
         <LiveNotebook
+          showBar={false}
           slot="media"
           document={billExample}
           label="Interactive Compio notebook totalling a dinner bill, adding a 10% tip and splitting it between four people"
@@ -211,6 +214,7 @@ const savedCalculations: SavedListItem[] = [
         <FeatureBlock.Lead>Change the number of servings once and every ingredient follows.</FeatureBlock.Lead>
         <LiveNotebook
           slot="media"
+          showBar={false}
           document={recipeExample}
           label="Interactive Compio notebook scaling a pancake recipe from four to six servings"
         />
@@ -222,11 +226,11 @@ const savedCalculations: SavedListItem[] = [
     </FeatureBlock.Actions>
   </FeatureBlock.Root>
 
-  <FeatureBlock.Root id="features" eyebrow="Featured demonstration" title="A few lines show what it can do">
+  <FeatureBlock.Root class="mt-8" id="features" eyebrow="Featured demonstration" title="A few lines show what it can do">
     <ExampleGrid items={featureExamples} showBar={false} />
   </FeatureBlock.Root>
 
-  <CtaBlock.Root id="get" eyebrow="Saved calculations" title="Your calculations are always at hand">
+  <CtaBlock.Root class="mt-8 py-10" id="get" eyebrow="Saved calculations" title="Your calculations are always at hand">
     <CtaBlock.Description>Save the calculations you come back to—budgets, trip plans, invoices, recipes—and reuse the whole setup instead of rebuilding it from scratch.</CtaBlock.Description>
     <CallToAction class="pt-4" href={APP_URL} note="No account required.">Open Compio &amp; Install</CallToAction>
     <SavedList slot="media" title="Saved calculations" items={savedCalculations} />

@@ -32,7 +32,7 @@ const { items, showBar = true } = Astro.props
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
       margin: 0;
       padding: 0;
-      gap: 48px 32px;
+      gap: var(--website-space-6) var(--website-space-5);
       list-style: none;
     }
 
@@ -40,7 +40,7 @@ const { items, showBar = true } = Astro.props
       display: flex;
       flex-direction: column;
       min-width: 0;
-      gap: 16px;
+      gap: var(--website-space-3);
     }
 
     h3 {

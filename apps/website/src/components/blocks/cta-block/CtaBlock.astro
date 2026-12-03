@@ -33,8 +33,7 @@ const { id, eyebrow, title, class: className } = Astro.props
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
       align-items: center;
-      padding: 128px 0 144px;
-      gap: 56px 80px;
+      gap: var(--website-space-7) var(--website-space-8);
     }
 
     .cta-block__copy {
@@ -42,7 +41,7 @@ const { id, eyebrow, title, class: className } = Astro.props
       flex-direction: column;
       align-items: flex-start;
       max-width: 580px;
-      gap: 24px;
+      gap: var(--website-space-4);
     }
 
     h2 {
@@ -54,9 +53,5 @@ const { id, eyebrow, title, class: className } = Astro.props
     }
 
     .cta-block__media { min-width: 0; }
-
-    @media (max-width: 767px) {
-      .cta-block__inner { padding: 80px 0 96px; }
-    }
   }
 </style>

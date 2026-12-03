@@ -4,6 +4,9 @@ import { stripUserManualResults } from './src/markdown/strip-example-results'
 
 export default defineConfig({
   output: 'static',
+  server: {
+    host: true,
+  },
   markdown: {
     syntaxHighlight: false,
     processor: satteri({
