@@ -1,6 +1,9 @@
 ---
-import { Content as UserManual } from '../../../../docs/user-manual.md'
+import { Content as UserManual, getHeadings } from '../../../../docs/user-manual.md'
+import DocsToc from '../components/docs-toc/DocsToc.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
+
+const headings = getHeadings()
 ---
 
 <BaseLayout
@@ -8,9 +11,12 @@ import BaseLayout from '../layouts/BaseLayout.astro'
   description="Learn how to use Compio with interactive examples for calculations, variables, functions, and units."
   mainClass="docs-shell"
 >
-  <article class="docs-content">
-    <UserManual />
-  </article>
+  <div class="docs-layout">
+    <DocsToc class="docs-layout__toc" headings={headings} exclude={['table-of-contents']} />
+    <article class="docs-content">
+      <UserManual />
+    </article>
+  </div>
 
   <script>
     import { showPanel } from '@codemirror/view'

@@ -1,0 +1,94 @@
+---
+import type { MarkdownHeading } from 'astro'
+
+/**
+ * A sticky table of contents for a long document, shown in its own column on
+ * wide screens. It lists the document's sections and subsections and marks the
+ * one being read.
+ */
+interface Props {
+  headings: MarkdownHeading[]
+  /** Heading slugs to leave out, such as the document's own table of contents. */
+  exclude?: string[]
+  label?: string
+  class?: string
+}
+
+const { headings, exclude = [], label = 'On this page', class: className } = Astro.props
+const items = headings.filter((heading) => (heading.depth === 2 || heading.depth === 3) && !exclude.includes(heading.slug))
+---
+
+<nav class:list={['docs-toc', className]} aria-label={label} data-docs-toc>
+  <p class="docs-toc__title">{label}</p>
+  <ol>
+    {items.map((heading) => (
+      <li class:list={['docs-toc__item', `docs-toc__item--depth-${heading.depth}`]}>
+        <a href={`#${heading.slug}`}>{heading.text}</a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  @layer components {
+    .docs-toc {
+      position: sticky;
+      top: calc(var(--website-header-height) + 24px);
+      max-height: calc(100vh - var(--website-header-height) - 48px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .docs-toc__title {
+      margin: 0 0 12px;
+      color: var(--website-text-tertiary);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      display: block;
+      padding: 5px 10px;
+      border-radius: var(--website-radius-sm);
+      color: var(--website-text-secondary);
+      text-decoration: none;
+    }
+
+    a:hover { color: var(--website-text-strong); }
+
+    a[aria-current='location'] {
+      background: var(--website-highlight);
+      color: var(--website-highlight-text);
+    }
+
+    .docs-toc__item--depth-2:not(:first-child) { margin-top: 6px; }
+
+    .docs-toc__item--depth-2 > a {
+      color: var(--website-text-primary);
+      font-weight: 600;
+    }
+
+    .docs-toc__item--depth-2 > a[aria-current='location'] { color: var(--website-highlight-text); }
+
+    .docs-toc__item--depth-3 > a { padding-left: 22px; }
+  }
+</style>
+
+<script>
+  import { initializeDocsToc } from './docs-toc'
+
+  const cleanupDocsToc = initializeDocsToc()
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) cleanupDocsToc()
+  }, { once: true })
+</script>
