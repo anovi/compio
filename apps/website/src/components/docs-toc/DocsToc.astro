@@ -37,14 +37,14 @@ const items = headings.filter((heading) => (heading.depth === 2 || heading.depth
       max-height: calc(100vh - var(--website-header-height) - 48px);
       overflow-y: auto;
       overscroll-behavior: contain;
-      font-size: 14px;
+      font-size: var(--website-font-size-sm);
       line-height: 1.35;
     }
 
     .docs-toc__title {
       margin: 0 0 12px;
       color: var(--website-text-tertiary);
-      font-size: 12px;
+      font-size: var(--website-font-size-2xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;

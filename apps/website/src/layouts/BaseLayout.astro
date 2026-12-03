@@ -39,7 +39,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
   <body>
     <SiteHeader.Root overlay={headerOverlay} quietOver={headerQuietOver}>
       <SiteHeader.Link href="/docs" current={currentPath === '/docs'}>User manual</SiteHeader.Link>
+      {/* Prices page is hidden for now.
       <SiteHeader.Link href="/prices" current={currentPath === '/prices'}>Prices</SiteHeader.Link>
+      */}
       <Button href={APP_URL}>Open Compio</Button>
     </SiteHeader.Root>
     <main class:list={[{ 'site-container': variant === 'page' }, mainClass]}>
