@@ -18,7 +18,10 @@
             border-top: 0;
             background: var(--website-editor-background);
             color: var(--brand-color-text-secondary);
-            font: inherit;
+            /* The editor sets a monospace font; the buttons use the website's. */
+            font-family: var(--website-font-sans);
+            font-size: var(--website-font-size-sm);
+            font-stretch: var(--website-font-sans-width);
             cursor: pointer;
             transition: background-color 120ms ease, color 120ms ease;
         }

@@ -28,7 +28,7 @@
 
     --website-font-size-display-xs: 20px;
     --website-font-size-display-sm: 27px;
-    --website-font-size-display-md: clamp(28px, 2.4vw, 34px);
+    --website-font-size-display-md: clamp(32px, 2.4vw, 34px);
     --website-font-size-display-lg: clamp(36px, 3.8vw, 54px);
     --website-font-size-display-xl: clamp(48px, 5.6vw, 80px);
 
