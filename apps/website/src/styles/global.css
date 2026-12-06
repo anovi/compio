@@ -11,23 +11,16 @@
     --website-font-sans-width: 90%;
 
     /*
-     * Type scale. Text sizes set body copy and interface labels in the sans
-     * font; display sizes set headings in the display serif, from card titles
-     * up to the hero, and grow with the viewport.
+     * Type scale: four text sizes for body copy and interface labels, and four
+     * display sizes for the display serif, from card titles up to the hero.
+     * The larger display sizes grow with the viewport.
      */
-    --website-font-size-2xs: 12px;
-    --website-font-size-xs: 13px;
     --website-font-size-sm: 14px;
-    --website-font-size-md: 15px;
     --website-font-size-base: 16px;
-    --website-font-size-lg: 18px;
-    --website-font-size-xl: 20px;
-    --website-font-size-2xl: 22px;
-    --website-font-size-3xl: 24px;
-    --website-font-size-4xl: 28px;
+    --website-font-size-lg: 20px;
+    --website-font-size-xl: 24px;
 
-    --website-font-size-display-xs: 20px;
-    --website-font-size-display-sm: 27px;
+    --website-font-size-display-sm: 28px;
     --website-font-size-display-md: clamp(32px, 2.4vw, 34px);
     --website-font-size-display-lg: clamp(36px, 3.8vw, 54px);
     --website-font-size-display-xl: clamp(48px, 5.6vw, 80px);
@@ -495,7 +488,7 @@
   }
 
   .docs-content th {
-    font-size: var(--website-font-size-xs);
+    font-size: var(--website-font-size-sm);
   }
 
   .docs-content hr {
