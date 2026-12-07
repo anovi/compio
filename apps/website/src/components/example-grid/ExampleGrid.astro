@@ -1,4 +1,9 @@
 ---
+/**
+ * One row of live notebooks that scrolls sideways when they do not fit. On
+ * phones the row runs to the screen's edges and the next card peeks in, so it
+ * is clear the row continues.
+ */
 import LiveNotebook from '../live-notebook/LiveNotebook.astro'
 
 export interface ExampleGridItem {
@@ -28,25 +33,54 @@ const { items, showBar = true } = Astro.props
 <style>
   @layer components {
     .example-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      /* How much of the next card shows at the row's edge. */
+      --example-grid-peek: 48px;
+
+      display: flex;
       margin: 0;
       padding: 0;
-      gap: var(--website-space-6) var(--website-space-5);
+      gap: var(--website-space-5);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
       list-style: none;
     }
 
     .example-grid__item {
       display: flex;
+      flex: none;
       flex-direction: column;
+      /* Wide enough for a notebook line, narrow enough to leave the next card in view. */
+      width: min(360px, calc(100% - var(--example-grid-peek)));
       min-width: 0;
       gap: var(--website-space-3);
+      /* Keeps focus rings inside the scroller, which clips both axes. */
+      padding-block: 4px;
+      scroll-snap-align: start;
     }
 
     h3 {
       margin: 0;
       font-size: var(--website-font-size-display-sm);
       line-height: 1.15;
+    }
+
+    /*
+     * On phones the row runs edge to edge: cards slide in from the screen's
+     * edge rather than being cut by the page margin, and the first card still
+     * lines up with the page content.
+     */
+    @media (max-width: 767px) {
+      .example-grid {
+        margin-inline: calc(-1 * var(--website-content-gutter));
+        padding-inline: var(--website-content-gutter);
+        scroll-padding-inline: var(--website-content-gutter);
+        gap: var(--website-space-4);
+        /* Touch scrolling needs no scrollbar; the peeking card shows there is more. */
+        scrollbar-width: none;
+      }
+
+      .example-grid::-webkit-scrollbar { display: none; }
     }
   }
 </style>

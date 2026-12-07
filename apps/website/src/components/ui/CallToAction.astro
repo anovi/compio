@@ -20,7 +20,8 @@ const { href, note, class: className } = Astro.props
     .call-to-action {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      /* A surrounding block can centre the button and note, e.g. on phones. */
+      align-items: var(--call-to-action-align, flex-start);
       gap: 12px;
     }
 

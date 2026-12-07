@@ -1,7 +1,7 @@
 @layer theme, base, components, utilities;
 
 @import '@compio/brand/theme.css';
-@import '@compio/editor/styles.css' layer(components);
+@import '@compio/editor/styles.css'; /* Don't import as layer here, it breaks tooltip styles. */
 
 @layer theme {
   :root {

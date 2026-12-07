@@ -67,7 +67,20 @@ const { id, class: className } = Astro.props
      * (such as the call to action) follow below it.
      */
     @media (max-width: 520px) {
-      .hero-block__copy { display: contents; }
+      /* The title and call to action are centred; the media keeps the full width. */
+      .hero-block__body {
+        --call-to-action-align: center;
+
+        justify-items: center;
+      }
+
+      .hero-block__media { justify-self: stretch; }
+
+      /* Its items still inherit the centred text; the media is not among them. */
+      .hero-block__copy {
+        display: contents;
+        text-align: center;
+      }
 
       .hero-block__copy > :global(*) { order: 2; }
 
