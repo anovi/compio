@@ -8,6 +8,7 @@
     "src",
     "vite.config.ts",
     "vitest.config.ts",
-    "icon-assets-version.ts"
+    "icon-assets-version.ts",
+    "../../scripts/dev-ports.ts"
   ]
 }

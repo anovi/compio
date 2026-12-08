@@ -8,7 +8,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run build --workspace=@compio/calculator && npm run build --workspace=@compio/web-ui && npm run build --workspace=@compio/editor && concurrently -n calculator,web-ui,editor,pwa \"npm run dev --workspace=@compio/calculator\" \"npm run dev --workspace=@compio/web-ui\" \"npm run dev --workspace=@compio/editor\" \"npm run dev --workspace=@compio/pwa\"",
+    "dev": "npm run build --workspace=@compio/calculator && npm run build --workspace=@compio/web-ui && npm run build --workspace=@compio/editor && node scripts/dev.mjs",
     "build": "npm run build --workspace=@compio/calculator && npm run build --workspace=@compio/web-ui && npm run build --workspace=@compio/editor && npm run build --workspace=@compio/website && npm run build --workspace=@compio/pwa",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint \"apps/*/src/**/*.ts\" \"packages/*/src/**/*.ts\" && npm run boundaries",

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
+import { APP_DEV_PORT } from '../../scripts/dev-ports'
 import { versionedIconAsset } from './icon-assets-version'
 import { DEFAULT_PALETTE, MANIFEST_BG, THEME_COLORS } from './src/theme/colors'
 
@@ -33,6 +34,11 @@ export default defineConfig({
     // Listen on all interfaces so devices on the same network can open the
     // dev server by this machine's IP address.
     host: true,
+    // The website's dev server proxies `/app/` to this port; open the website's
+    // address to use the app (scripts/dev-ports.ts). Fail instead of moving to
+    // another port, which the proxy wouldn't know about.
+    port: APP_DEV_PORT,
+    strictPort: true,
     allowedHosts: ["cramp-shrapnel-encircle.ngrok-free.dev"]
   },
   test: {
