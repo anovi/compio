@@ -37,17 +37,30 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
       start at `/`. `/?landing` shows the landing page anyway.
       Display modes are listed explicitly: testing for "not browser" would send
       everyone to the app on browsers without the display-mode media query.
+      Chrome's "Open in app" moves the open tab into an app window without
+      reloading it, so the display mode is also watched after load.
     */}
     <script is:inline define:vars={{ appUrl: APP_URL }}>
       (function () {
-        var modes = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay', 'tabbed'];
-        var inApp = navigator.standalone === true ||
-          modes.some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; });
-        var hasDoc = location.hash.indexOf('#doc=') === 0;
-        var bypass = /[?&]landing\b/.test(location.search);
-        if (location.pathname === '/' && !bypass && (inApp || hasDoc)) {
+        if (location.pathname !== '/' || /[?&]landing\b/.test(location.search)) return;
+        var queries = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay', 'tabbed']
+          .map(function (m) { return matchMedia('(display-mode: ' + m + ')'); });
+        function inApp() {
+          return navigator.standalone === true ||
+            queries.some(function (q) { return q.matches; });
+        }
+        function openApp() {
           location.replace(appUrl + location.hash);
         }
+        if (inApp() || location.hash.indexOf('#doc=') === 0) {
+          openApp();
+          return;
+        }
+        queries.forEach(function (q) {
+          q.addEventListener('change', function () {
+            if (inApp()) openApp();
+          });
+        });
       })();
     </script>
     <!-- Fix the cascade layer order before any bundled stylesheet can declare a layer first. -->
