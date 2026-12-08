@@ -101,10 +101,11 @@ Serve the marketing website (`apps/website`) at `https://compio.app/` and move t
   ```ts
   id: '/',
   start_url: '/app/',
-  scope: '/',
+  scope: '/app/',
   display: 'standalone',
   icons: [{ src: '/app/pwa-192x192.v6.png', … }, …]   // absolute /app/… icon paths
   ```
+- **R6.2a** `scope` is `/app/`, not `/`: an installed app keeps every in-scope link in an app window, and the web has no API to open one in the browser. With scope `/app/`, links from the app to website pages (`/docs/`, `/?landing`) open in the browser, and Chrome doesn't offer "Open in app" on the landing page. The service worker's scope stays `/` (R8.2); the manifest scope is independent of it. Existing Chrome/Android installs pick up the new scope with the manifest update (same `id`); iOS installs keep their saved scope `/`, and the forward in §7 covers them.
 - **R6.3** The manifest is served at `/manifest.webmanifest`, the same URL as today, so existing installs find it during update checks. No second copy is needed.
 - **R6.4** The app's `index.html` and the website's layout both have `<link rel="manifest" href="/manifest.webmanifest">`. In `apps/pwa`, `vite-plugin-pwa` injects `/app/manifest.webmanifest` (`base` + filename) by default. Rewrite that `href` in the existing `transformIndexHtml` plugin in `vite.config.ts`.
 

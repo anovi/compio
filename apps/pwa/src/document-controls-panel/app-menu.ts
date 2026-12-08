@@ -67,7 +67,8 @@ export function mountAppMenu(trigger: HTMLButtonElement, ctx: AppContext): () =>
       {
         kind: 'link',
         label: 'User Manual',
-        href: 'https://github.com/anovi/compio/wiki/Compio-User-Manual',
+        // The website's manual, on the same origin as the app.
+        href: '/docs/',
       },
       {
         kind: 'link',

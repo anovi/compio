@@ -80,7 +80,10 @@ export default defineConfig({
       display: 'standalone',
       orientation: 'portrait-primary',
       start_url: BASE,
-      scope: '/',
+      // Only the app is in scope, so links to website pages (`/docs/`, the
+      // landing page) open in the browser rather than in an app window.
+      // The service worker's scope stays `/` (src/main.ts).
+      scope: BASE,
       icons: [
         {
           src: appAsset(pwa64),
