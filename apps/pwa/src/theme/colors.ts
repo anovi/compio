@@ -1,6 +1,7 @@
 export const THEME_STORAGE_KEY = 'compio-theme'
 export const PALETTE_STORAGE_KEY = 'compio-palette'
 
+
 export type ColorScheme = 'light' | 'dark'
 
 /**
@@ -21,17 +22,6 @@ export type PaletteId = (typeof PALETTES)[number]['id']
 
 export const DEFAULT_PALETTE: PaletteId = 'olive'
 
-/** Hues saved before palettes had ids, for migrating old preferences. */
-const LEGACY_HUES: Record<string, PaletteId> = {
-  '110': 'olive',
-  '115': 'olive',
-  '190': 'teal',
-  '255': 'blue',
-  '295': 'violet',
-  '355': 'rose',
-  '70': 'amber',
-}
-
 export function isPaletteId(value: unknown): value is PaletteId {
   return PALETTES.some((palette) => palette.id === value)
 }
@@ -41,10 +31,20 @@ export function parsePalette(value: string | null | undefined): PaletteId | null
   return isPaletteId(value) ? value : null
 }
 
-/** Maps a hue saved by older versions to its palette. */
-export function paletteFromLegacyHue(value: string | null | undefined): PaletteId | null {
-  if (value == null || value.trim() === '') return null
-  return LEGACY_HUES[String(Number(value))] ?? null
+/**
+ * Page background (`--background` in `pwa-styles.css`) for each palette and
+ * scheme, as sRGB hex for `<meta name="theme-color">`. The inline script in
+ * `index.html` uses it to set the colour before first paint, because Chrome's
+ * installed-app title bar doesn't always repaint when it changes later.
+ * `colors.spec.ts` checks it against the CSS.
+ */
+export const THEME_COLORS: Record<PaletteId, Record<ColorScheme, string>> = {
+  olive: { dark: '#171715', light: '#fafaf9' },
+  teal: { dark: '#151817', light: '#f9fafa' },
+  blue: { dark: '#161719', light: '#f9fafb' },
+  violet: { dark: '#171719', light: '#fafafb' },
+  rose: { dark: '#191617', light: '#fbfafa' },
+  amber: { dark: '#181715', light: '#fbfaf9' },
 }
 
 /** Static manifest colour (dark background, default palette); browsers read it before any CSS. */

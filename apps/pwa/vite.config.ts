@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
 import { versionedIconAsset } from './icon-assets-version'
-import { MANIFEST_BG } from './src/theme/colors'
+import { DEFAULT_PALETTE, MANIFEST_BG, THEME_COLORS } from './src/theme/colors'
 
 const faviconIco = versionedIconAsset('favicon.ico')
 const faviconSvg = versionedIconAsset('favicon.svg')
@@ -52,6 +52,8 @@ export default defineConfig({
       return html
         .replaceAll('__CALCULUS_SITE_URL__', SITE_URL)
         .replaceAll('__APP_BASE__', BASE)
+        .replaceAll('__THEME_COLORS__', JSON.stringify(THEME_COLORS))
+        .replaceAll('__DEFAULT_PALETTE__', DEFAULT_PALETTE)
         .replaceAll('favicon.ico', faviconIco)
         .replaceAll('favicon.svg', faviconSvg)
         .replaceAll('apple-touch-icon-180x180.png', appleTouchIcon)

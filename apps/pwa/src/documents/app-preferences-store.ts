@@ -1,5 +1,5 @@
 import { createIndexedDbDocumentStorage, type DocumentStorage } from './storage'
-import { paletteFromLegacyHue, parsePalette, type ColorScheme, type PaletteId } from '../theme'
+import { parsePalette, type ColorScheme, type PaletteId } from '../theme'
 
 export type AppPreferencesStoreDeps = {
   storage?: DocumentStorage
@@ -8,8 +8,6 @@ export type AppPreferencesStoreDeps = {
 const HAS_VISITED_META_KEY = 'hasVisited'
 const COLOR_SCHEME_META_KEY = 'colorScheme'
 const PALETTE_META_KEY = 'palette'
-/** Numeric hue saved by older versions; read only to migrate. */
-const LEGACY_HUE_META_KEY = 'hue'
 
 function isColorScheme(value: string | null): value is ColorScheme {
   return value === 'light' || value === 'dark'
@@ -40,9 +38,7 @@ export class AppPreferencesStore {
   }
 
   async getPalette(): Promise<PaletteId | null> {
-    const palette = parsePalette(await this.storage.getMeta(PALETTE_META_KEY))
-    if (palette) return palette
-    return paletteFromLegacyHue(await this.storage.getMeta(LEGACY_HUE_META_KEY))
+    return parsePalette(await this.storage.getMeta(PALETTE_META_KEY))
   }
 
   async setPalette(palette: PaletteId): Promise<void> {

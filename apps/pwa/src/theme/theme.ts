@@ -1,7 +1,15 @@
 import { setIconButtonIcon } from '@compio/web-ui'
 import type { IconName } from '@compio/web-ui'
 
-import { PALETTE_STORAGE_KEY, THEME_STORAGE_KEY, type ColorScheme, type PaletteId } from './colors'
+import {
+  DEFAULT_PALETTE,
+  PALETTE_STORAGE_KEY,
+  THEME_COLORS,
+  THEME_STORAGE_KEY,
+  parsePalette,
+  type ColorScheme,
+  type PaletteId,
+} from './colors'
 
 export function systemColorScheme(): ColorScheme {
   if (typeof window === 'undefined') return 'dark'
@@ -24,25 +32,13 @@ function cacheValue(key: string, value: string): void {
   }
 }
 
-let colorProbe: CanvasRenderingContext2D | null | undefined
-
-/** Any CSS colour as sRGB hex, so the meta tag works in browsers without OKLCH support there. */
-function toHex(color: string): string {
-  colorProbe ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true })
-  if (!colorProbe) return color
-  colorProbe.clearRect(0, 0, 1, 1)
-  colorProbe.fillStyle = color
-  colorProbe.fillRect(0, 0, 1, 1)
-  const [r = 0, g = 0, b = 0] = colorProbe.getImageData(0, 0, 1, 1).data
-  return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')
-}
-
-/** Copies the page background, as resolved from CSS, into `<meta name="theme-color">`. */
+/** Sets `<meta name="theme-color">` to the page background of the current scheme and palette. */
 function syncThemeColorMeta(): void {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
   if (!meta) return
-  const background = getComputedStyle(document.documentElement).backgroundColor
-  if (background) meta.content = toHex(background)
+  const { theme, palette } = document.documentElement.dataset
+  if (theme !== 'light' && theme !== 'dark') return
+  meta.content = THEME_COLORS[parsePalette(palette) ?? DEFAULT_PALETTE][theme]
 }
 
 export function applyTheme(theme: ColorScheme, options: { persistCache?: boolean } = {}): void {
