@@ -66,6 +66,8 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
     <!-- Fix the cascade layer order before any bundled stylesheet can declare a layer first. -->
     <style is:inline>@layer theme, base, components, utilities;</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* `--website-background` as hex; colours the title bar when a page opens in the installed app's window. */}
+    <meta name="theme-color" content="#fcfcf9" />
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />

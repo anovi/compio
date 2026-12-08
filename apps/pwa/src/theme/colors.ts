@@ -47,5 +47,9 @@ export const THEME_COLORS: Record<PaletteId, Record<ColorScheme, string>> = {
   amber: { dark: '#181715', light: '#fbfaf9' },
 }
 
-/** Static manifest colour (dark background, default palette); browsers read it before any CSS. */
-export const MANIFEST_BG = '#171813'
+/**
+ * Static manifest colour (light background, default palette); browsers read it
+ * before any CSS, and Chrome uses it for the title bar of app windows showing
+ * website pages (the website is light only).
+ */
+export const MANIFEST_BG = THEME_COLORS[DEFAULT_PALETTE].light

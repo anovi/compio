@@ -54,6 +54,7 @@ export default defineConfig({
         .replaceAll('__APP_BASE__', BASE)
         .replaceAll('__THEME_COLORS__', JSON.stringify(THEME_COLORS))
         .replaceAll('__DEFAULT_PALETTE__', DEFAULT_PALETTE)
+        .replaceAll('__MANIFEST_BG__', MANIFEST_BG)
         .replaceAll('favicon.ico', faviconIco)
         .replaceAll('favicon.svg', faviconSvg)
         .replaceAll('apple-touch-icon-180x180.png', appleTouchIcon)
@@ -80,10 +81,7 @@ export default defineConfig({
       display: 'standalone',
       orientation: 'portrait-primary',
       start_url: BASE,
-      // Only the app is in scope, so links to website pages (`/docs/`, the
-      // landing page) open in the browser rather than in an app window.
-      // The service worker's scope stays `/` (src/main.ts).
-      scope: BASE,
+      scope: '/',
       icons: [
         {
           src: appAsset(pwa64),
