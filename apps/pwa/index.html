@@ -39,8 +39,8 @@
         window.__compioDeferredInstallPrompt = null;
       });
     </script>
-    <link rel="icon" href="__APP_BASE__favicon.ico" sizes="48x48" />
-    <link rel="icon" href="__APP_BASE__favicon.svg" sizes="any" type="image/svg+xml" />
+    <link rel="icon" href="__ICON_URL(favicon.ico)__" sizes="48x48" />
+    <link rel="icon" href="__ICON_URL(favicon.svg)__" sizes="any" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/assets/normalize.css" />
     <link rel="stylesheet" href="/src/pwa-styles.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, interactive-widget=resizes-content, user-scalable=no">
@@ -61,7 +61,7 @@
     <meta name="twitter:description" content="Write math line by line, assign variables, convert units and currencies, and see results update instantly — works offline when installed" />
     <meta name="twitter:image" content="__CALCULUS_SITE_URL____APP_BASE__og-image.png" />
     <meta name="twitter:image:alt" content="Compio notebook calculator showing live math with units and named variables" />
-    <link rel="apple-touch-icon" href="__APP_BASE__apple-touch-icon-180x180.png" />
+    <link rel="apple-touch-icon" href="__ICON_URL(apple-touch-icon-180x180.png)__" />
     <title>Compio — live notebook calculator</title>
   </head>
   <body>
@@ -88,6 +88,11 @@
           <li>Tap <span class="install-pwa-action"><img src="__APP_BASE__icons/share.svg"></span> share in your browser</li>
           <li>Select <span class="install-pwa-action"><img src="__APP_BASE__icons/plus-app.svg"> Add to Home Screen</span></li>
         </ol>
+        <p class="install-pwa-note">
+          Already added? Open Compio from your Home Screen. Adding it again creates
+          a separate copy with its own documents. Documents created here in the
+          browser won’t appear in the installed app.
+        </p>
         <button id="install-pwa-close" class="primary install-pwa-close">Close</button> 
       </div>
     </template>

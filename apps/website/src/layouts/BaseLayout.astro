@@ -5,6 +5,7 @@ import '../styles/global.css'
 import SiteFooter from '../components/site-footer/SiteFooter.astro'
 import * as SiteHeader from '../components/site-header'
 import Button from '../components/ui/Button.astro'
+import { versionedIconAsset } from '@compio/brand/icons'
 import { APP_URL, MANIFEST_URL } from '../site'
 
 interface Props {
@@ -70,9 +71,10 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
     <meta name="theme-color" content="#fcfcf9" />
     <meta name="description" content={description} />
     <title>{title}</title>
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* The app at /app/ links to these same files; see docs/icons.md. */}
+    <link rel="icon" href={`/${versionedIconAsset('favicon.ico')}`} sizes="48x48" />
+    <link rel="icon" href={`/${versionedIconAsset('favicon.svg')}`} sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`/${versionedIconAsset('apple-touch-icon-180x180.png')}`} />
     <link rel="manifest" href={MANIFEST_URL} />
   </head>
   <body>

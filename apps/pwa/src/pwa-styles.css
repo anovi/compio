@@ -131,6 +131,12 @@ body {
 
 .install-pwa-close {}
 
+@layer components {
+  .install-pwa-note {
+    color: var(--text-secondary);
+  }
+}
+
 .install-pwa-action {
   
   img {
