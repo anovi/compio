@@ -86,8 +86,16 @@ export function onInstallAvailabilityChange(listener: () => void): () => void {
   return () => availabilityListeners.delete(listener)
 }
 
+/**
+ * Starts installation: the browser's native prompt where available, or the
+ * manual “Add to Home Screen” instructions on iOS, which has no install API.
+ */
 export function triggerInstallPrompt(): void {
-  if (!deferredPrompt) return
+  if (isStandaloneApp()) return
+  if (!deferredPrompt) {
+    if (isIOSDevice()) invokeInstallOverlayInstruction()
+    return
+  }
   void deferredPrompt.prompt().then(() => deferredPrompt!.userChoice).then((result) => {
     setInstallStatus(result.outcome === 'accepted' ? 'installed' : 'dismissed');
     clearDeferredPrompt()
@@ -112,13 +120,7 @@ export function mountInstallPromptButton(): () => void {
     sheet.classList.toggle('hidden', !isInstallPromptAvailable());
   }
 
-  const onClick = () => {
-    if (isIOSDevice()) {
-      invokeInstallOverlayInstruction();
-    } else {
-      triggerInstallPrompt()
-    }
-  }
+  const onClick = () => triggerInstallPrompt()
   const onCloseClick = () => {
     close();
     setInstallStatus('dismissed');
