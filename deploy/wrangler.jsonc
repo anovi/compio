@@ -1,0 +1,13 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // Same Worker as before, so the compio.app domain binding stays.
+  "name": "compio-app",
+  "compatibility_date": "2026-06-17",
+  "assets": {
+    // Built by `node deploy/assemble.mjs` from apps/website and apps/pwa.
+    "directory": "./dist",
+    // Not "single-page-application": that would answer unknown URLs with the
+    // landing page. The app has no path routes, so it needs no SPA fallback.
+    "not_found_handling": "404-page"
+  }
+}

@@ -1,4 +1,4 @@
-import { registerSW } from 'virtual:pwa-register'
+import { Workbox } from 'workbox-window'
 import { initializeRatesStore } from '@compio/calculator'
 import '@compio/editor/styles.css'
 import '@compio/web-ui/styles.css'
@@ -9,6 +9,13 @@ import { mountInstallPromptButton } from './pwa'
 const root = document.querySelector<HTMLDivElement>('#editor')
 if (!root) {
   throw new Error('#editor missing')
+}
+
+// Offline launches that start at `/` get the app shell from the service
+// worker. Move the URL to `/app/` (keeping the document hash) before the app
+// reads it.
+if (!window.location.pathname.startsWith('/app/')) {
+  history.replaceState(null, '', `/app/${window.location.hash}`)
 }
 
 // iOS Safari only applies :active (press states in menus and lists) when a
@@ -22,7 +29,22 @@ if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('hue'
   void import('./dev/hue-slider').then(({ mountHueSlider }) => mountHueSlider())
 }
 
-registerSW({ immediate: true })
+registerServiceWorker()
 mountInstallPromptButton()
 
 void initializeRatesStore()
+
+/**
+ * Registers the origin's single service worker. It lives at `/sw.js` with
+ * scope `/` (the same URL and scope as before the app moved to `/app/`), so
+ * existing installs update in place. A new worker takes control right away;
+ * reload so the page runs on the new precache.
+ */
+function registerServiceWorker(): void {
+  if (import.meta.env.DEV || !('serviceWorker' in navigator)) return
+  const wb = new Workbox('/sw.js', { scope: '/' })
+  wb.addEventListener('controlling', (event) => {
+    if (event.isUpdate) window.location.reload()
+  })
+  void wb.register({ immediate: true })
+}

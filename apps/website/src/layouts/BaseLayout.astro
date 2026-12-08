@@ -5,7 +5,7 @@ import '../styles/global.css'
 import SiteFooter from '../components/site-footer/SiteFooter.astro'
 import * as SiteHeader from '../components/site-header'
 import Button from '../components/ui/Button.astro'
-import { APP_URL } from '../site'
+import { APP_URL, MANIFEST_URL } from '../site'
 
 interface Props {
   title: string
@@ -30,11 +30,35 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
 <html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
+    {/*
+      Send launches of the installed app and old document links (`/#doc=…`) to
+      the app before anything is painted. Installs made before the app moved to
+      /app/ (and iOS Home Screen apps, which never re-read the manifest) still
+      start at `/`. `/?landing` shows the landing page anyway.
+      Display modes are listed explicitly: testing for "not browser" would send
+      everyone to the app on browsers without the display-mode media query.
+    */}
+    <script is:inline define:vars={{ appUrl: APP_URL }}>
+      (function () {
+        var modes = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay', 'tabbed'];
+        var inApp = navigator.standalone === true ||
+          modes.some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; });
+        var hasDoc = location.hash.indexOf('#doc=') === 0;
+        var bypass = /[?&]landing\b/.test(location.search);
+        if (location.pathname === '/' && !bypass && (inApp || hasDoc)) {
+          location.replace(appUrl + location.hash);
+        }
+      })();
+    </script>
     <!-- Fix the cascade layer order before any bundled stylesheet can declare a layer first. -->
     <style is:inline>@layer theme, base, components, utilities;</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href={MANIFEST_URL} />
   </head>
   <body>
     <SiteHeader.Root overlay={headerOverlay} quietOver={headerQuietOver}>

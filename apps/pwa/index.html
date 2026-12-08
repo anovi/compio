@@ -30,8 +30,8 @@
         window.__compioDeferredInstallPrompt = null;
       });
     </script>
-    <link rel="icon" href="./favicon.ico" sizes="48x48" />
-    <link rel="icon" href="./favicon.svg" sizes="any" type="image/svg+xml" />
+    <link rel="icon" href="__APP_BASE__favicon.ico" sizes="48x48" />
+    <link rel="icon" href="__APP_BASE__favicon.svg" sizes="any" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/assets/normalize.css" />
     <link rel="stylesheet" href="/src/pwa-styles.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, interactive-widget=resizes-content, user-scalable=no">
@@ -43,7 +43,7 @@
     <meta property="og:title" content="Compio — live notebook calculator" />
     <meta property="og:description" content="Write math line by line, assign variables, convert units and currencies, and see results update instantly — works offline when installed" />
     <meta property="og:url" content="__CALCULUS_SITE_URL__/" />
-    <meta property="og:image" content="__CALCULUS_SITE_URL__/og-image.png" />
+    <meta property="og:image" content="__CALCULUS_SITE_URL____APP_BASE__og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Compio notebook calculator showing live math with units and named variables" />
@@ -51,9 +51,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Compio — live notebook calculator" />
     <meta name="twitter:description" content="Write math line by line, assign variables, convert units and currencies, and see results update instantly — works offline when installed" />
-    <meta name="twitter:image" content="__CALCULUS_SITE_URL__/og-image.png" />
+    <meta name="twitter:image" content="__CALCULUS_SITE_URL____APP_BASE__og-image.png" />
     <meta name="twitter:image:alt" content="Compio notebook calculator showing live math with units and named variables" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
+    <link rel="apple-touch-icon" href="__APP_BASE__apple-touch-icon-180x180.png" />
     <title>Compio — live notebook calculator</title>
   </head>
   <body>
@@ -72,13 +72,13 @@
     <template id="install-pwa-dialog-template">
       <div class="install-pwa-wrapper">
         <div class="install-pwa-image">
-          <img src="/icons/add-to-home-screen.svg" style="width: 70vw; text-align: center;">
+          <img src="__APP_BASE__icons/add-to-home-screen.svg" style="width: 70vw; text-align: center;">
         </div>
         <h2>Add Compio to your Home Screen</h2>
         <p>Install for offline access and a more native app experience.</p>
         <ol>
-          <li>Tap <span class="install-pwa-action"><img src="/icons/share.svg"></span> share in your browser</li>
-          <li>Select <span class="install-pwa-action"><img src="/icons/plus-app.svg"> Add to Home Screen</span></li>
+          <li>Tap <span class="install-pwa-action"><img src="__APP_BASE__icons/share.svg"></span> share in your browser</li>
+          <li>Select <span class="install-pwa-action"><img src="__APP_BASE__icons/plus-app.svg"> Add to Home Screen</span></li>
         </ol>
         <button id="install-pwa-close" class="primary install-pwa-close">Close</button> 
       </div>
@@ -88,7 +88,7 @@
       <div class="install-pwa-sheet">
         <button id="pwa-install-link" class="pwa-install-link">Install as app for better experience</button> 
         <button id="install-pwa-sheet-close" class="install-pwa-sheet-close">
-          <img src="/icons/xmark.svg">
+          <img src="__APP_BASE__icons/xmark.svg">
         </button> 
       </div>
     </template>

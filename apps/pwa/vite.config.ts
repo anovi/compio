@@ -4,8 +4,6 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { versionedIconAsset } from './icon-assets-version'
 import { MANIFEST_BG } from './src/theme/colors'
 
-import { cloudflare } from "@cloudflare/vite-plugin";
-
 const faviconIco = versionedIconAsset('favicon.ico')
 const faviconSvg = versionedIconAsset('favicon.svg')
 const appleTouchIcon = versionedIconAsset('apple-touch-icon-180x180.png')
@@ -17,9 +15,17 @@ const maskableIcon = versionedIconAsset('maskable-icon-512x512.png')
 /** Production URL for canonical and Open Graph absolute links. */
 const SITE_URL = 'https://compio.app'
 
-/** Relative base so the app works on GitHub Pages project sites (`/repo/`) and locally. */
+/**
+ * The app is served at `/app/` on the same origin as the website. The deploy
+ * step (`deploy/assemble.mjs`) moves the service worker and the manifest to
+ * the origin root, so every URL inside them must be absolute.
+ */
+const BASE = '/app/'
+const MANIFEST_URL = '/manifest.webmanifest'
+const appAsset = (name: string) => `${BASE}${name}`
+
 export default defineConfig({
-  base: './',
+  base: BASE,
   optimizeDeps: {
     exclude: ['@compio/calculator', '@compio/editor', '@compio/web-ui'],
   },
@@ -44,83 +50,85 @@ export default defineConfig({
     name: 'versioned-icon-assets',
     transformIndexHtml(html) {
       return html
-          .replaceAll('__CALCULUS_SITE_URL__', SITE_URL)
-        .replaceAll('./favicon.ico', `./${faviconIco}`)
-        .replaceAll('./favicon.svg', `./${faviconSvg}`)
-        .replaceAll(
-          './apple-touch-icon-180x180.png',
-          `./${appleTouchIcon}`,
-        )
+        .replaceAll('__CALCULUS_SITE_URL__', SITE_URL)
+        .replaceAll('__APP_BASE__', BASE)
+        .replaceAll('favicon.ico', faviconIco)
+        .replaceAll('favicon.svg', faviconSvg)
+        .replaceAll('apple-touch-icon-180x180.png', appleTouchIcon)
     },
   }, VitePWA({
+    strategies: 'injectManifest',
+    srcDir: 'src',
+    filename: 'sw.ts',
     registerType: 'autoUpdate',
-    includeAssets: [
-      faviconIco,
-      faviconSvg,
-      pwa64,
-      pwa192,
-      pwa512,
-      maskableIcon,
-      appleTouchIcon,
-        'og-image.png',
-    ],
+    // The app registers `/sw.js` itself (src/main.ts), with scope `/`.
+    injectRegister: false,
+    // Public icons are already precached by globPatterns. Entries the plugin
+    // adds itself skip manifestTransforms and would be relative to `/sw.js`.
+    includeManifestIcons: false,
     manifest: {
       name: 'Compio',
       short_name: 'Compio',
       description: 'A tiny notebook editor for everyday math.',
       theme_color: MANIFEST_BG,
       background_color: MANIFEST_BG,
+      // `id` must stay `/`: it was the effective id (resolved start_url) of
+      // every install made before the app moved to `/app/`.
+      id: '/',
       display: 'standalone',
       orientation: 'portrait-primary',
-      start_url: './',
-      scope: './',
+      start_url: BASE,
+      scope: '/',
       icons: [
         {
-          src: pwa64,
+          src: appAsset(pwa64),
           sizes: '64x64',
           type: 'image/png',
         },
         {
-          src: pwa192,
+          src: appAsset(pwa192),
           sizes: '192x192',
           type: 'image/png',
         },
         {
-          src: pwa512,
+          src: appAsset(pwa512),
           sizes: '512x512',
           type: 'image/png',
           purpose: 'any',
         },
         {
-          src: maskableIcon,
+          src: appAsset(maskableIcon),
           sizes: '512x512',
           type: 'image/png',
           purpose: 'maskable',
         },
       ],
     },
-    workbox: {
+    injectManifest: {
       globPatterns: ['**/*.{js,css,html,ico,svg,png,webp,woff2}'],
-      cleanupOutdatedCaches: true,
-      runtimeCaching: [
-        {
-          urlPattern: ({ url }) =>
-            url.origin === 'https://api.frankfurter.dev' &&
-            url.pathname.startsWith('/v2/rates'),
-          handler: 'NetworkFirst',
-          options: {
-            cacheName: 'frankfurter-rates-v2',
-            expiration: {
-              maxEntries: 40,
-              maxAgeSeconds: 60 * 60 * 24 * 30,
-            },
-            networkTimeoutSeconds: 10,
-            cacheableResponse: {
-              statuses: [0, 200],
-            },
-          },
-        },
+      // Precache URLs are absolute (`/app/…`) so the worker can be served from
+      // `/sw.js`. The manifest is served from the root and isn't precached.
+      manifestTransforms: [
+        (entries) => ({
+          manifest: entries
+            .filter((entry) => entry.url !== 'manifest.webmanifest')
+            .map((entry) => ({ ...entry, url: appAsset(entry.url) })),
+          warnings: [],
+        }),
       ],
     },
-  }), cloudflare()],
+  }), {
+    // vite-plugin-pwa injects `${base}manifest.webmanifest`; the deploy step
+    // serves the manifest from the origin root instead.
+    name: 'root-manifest-link',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) =>
+        html.replace(
+          /<link rel="manifest" href="[^"]*"/,
+          `<link rel="manifest" href="${MANIFEST_URL}"`,
+        ),
+    },
+  }],
 })
