@@ -5,13 +5,18 @@ interface Props {
   id: string
   eyebrow: string
   title: string
+  /**
+   * Seats the media on the block's bottom edge, for artwork that is cut off at
+   * the bottom. The block then owns its bottom padding; set only the top one.
+   */
+  mediaAtBottom?: boolean
   class?: string
 }
 
-const { id, eyebrow, title, class: className } = Astro.props
+const { id, eyebrow, title, mediaAtBottom = false, class: className } = Astro.props
 ---
 
-<section class:list={['cta-block', className]} id={id} aria-labelledby={`${id}-title`}>
+<section class:list={['cta-block', { 'cta-block--media-bottom': mediaAtBottom }, className]} id={id} aria-labelledby={`${id}-title`}>
   <div class="site-container cta-block__inner">
     <div class="cta-block__copy">
       <Eyebrow>{eyebrow}</Eyebrow>
@@ -33,7 +38,7 @@ const { id, eyebrow, title, class: className } = Astro.props
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
       align-items: center;
-      gap: var(--website-space-7) var(--website-space-8);
+      gap: var(--website-space-4) var(--website-space-8);
     }
 
     .cta-block__copy {
@@ -53,5 +58,37 @@ const { id, eyebrow, title, class: className } = Astro.props
     }
 
     .cta-block__media { min-width: 0; }
+
+    /*
+     * The media reaches down through the bottom padding to the block's edge.
+     * The copy keeps the padding, so it stays centred between the edges.
+     */
+    .cta-block--media-bottom {
+      --cta-block-padding-bottom: var(--website-space-10);
+
+      padding-bottom: var(--cta-block-padding-bottom);
+    }
+
+    .cta-block--media-bottom .cta-block__media {
+      align-self: end;
+      margin-bottom: calc(-1 * var(--cta-block-padding-bottom));
+    }
+
+    .cta-block--media-bottom .cta-block__inner { container: cta-block / inline-size; }
+
+    .cta-block--media-bottom .cta-block__media > :global(img) {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-inline: auto;
+    }
+
+    /*
+     * Stacked under the copy, the media would span the whole block, so it is
+     * capped. The columns sit side by side from 2 × 440px plus the gap.
+     */
+    @container cta-block (width < 960px) {
+      .cta-block--media-bottom .cta-block__media > :global(img) { max-width: 520px; }
+    }
   }
 </style>

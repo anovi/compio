@@ -1,5 +1,6 @@
 ---
 import desktopScreenshot from '../assets/compio-desktop-screenshot-02.png'
+import savedCalculationsPhone from '../assets/iphone-compio-docs.png'
 import OfflineIcon from '../assets/icons/offline.svg'
 import * as CtaBlock from '../components/blocks/cta-block'
 import * as FeatureBlock from '../components/blocks/feature-block'
@@ -11,10 +12,10 @@ import LiveNotebook from '../components/live-notebook/LiveNotebook.astro'
 import PhoneDemo from '../components/phone-demo/PhoneDemo.astro'
 import type { PhoneDemoScene } from '../components/phone-demo/phone-demo'
 import PlatformList from '../components/platform-list/PlatformList.astro'
-import SavedList, { type SavedListItem } from '../components/saved-list/SavedList.astro'
 import Button from '../components/ui/Button.astro'
 import CallToAction from '../components/ui/CallToAction.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { Image } from 'astro:assets'
 import { APP_URL } from '../site'
 
 const heroScenes: PhoneDemoScene[] = [
@@ -123,13 +124,6 @@ debt per capita = 1 000 000 / 250`,
     label: 'Interactive Compio notebook with scientific notation and space-separated digits',
   },
 ]
-
-const savedCalculations: SavedListItem[] = [
-  { title: 'Monthly budget', edited: 'Edited 2 min ago', selected: true },
-  { title: 'Weekend in Belgrade', edited: 'Yesterday' },
-  { title: 'Freelance invoice — October', edited: '3 days ago' },
-  { title: 'Pancakes for six', edited: 'Last week' },
-]
 ---
 
 <BaseLayout
@@ -230,9 +224,15 @@ const savedCalculations: SavedListItem[] = [
     <ExampleGrid items={featureExamples} showBar={false} />
   </FeatureBlock.Root>
 
-  <CtaBlock.Root class="mt-8 py-10" id="get" eyebrow="Saved calculations" title="Your calculations are always at hand">
+  <CtaBlock.Root class="mt-8 pt-10" id="get" mediaAtBottom eyebrow="Saved calculations" title="Your calculations are always at hand">
     <CtaBlock.Description>Save the calculations you come back to—budgets, trip plans, invoices, recipes—and reuse the whole setup instead of rebuilding it from scratch.</CtaBlock.Description>
     <CallToAction class="pt-4" href={APP_URL} note="No account required.">Open Compio &amp; Install</CallToAction>
-    <SavedList slot="media" title="Saved calculations" items={savedCalculations} />
+    <Image
+      slot="media"
+      src={savedCalculationsPhone}
+      alt="Compio on a phone listing saved calculations: 50 EUR to RSD, Trip planning, Cheesecake, kilometer to mile and Freelance invoice"
+      widths={[480, savedCalculationsPhone.width]}
+      sizes="(max-width: 1007px) min(100vw, 520px), 600px"
+    />
   </CtaBlock.Root>
 </BaseLayout>
