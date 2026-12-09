@@ -15,6 +15,8 @@ export default defineConfig({
       // page and the app share one origin as in production (deploy/assemble.mjs).
       proxy: {
         '/app/': { target: `http://localhost:${APP_DEV_PORT}`, ws: true },
+        // Served from the origin root in production as well.
+        '/manifest.webmanifest': `http://localhost:${APP_DEV_PORT}`,
       },
     },
   },
