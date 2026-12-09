@@ -74,8 +74,6 @@ const { id, eyebrow, title, mediaAtBottom = false, class: className } = Astro.pr
       margin-bottom: calc(-1 * var(--cta-block-padding-bottom));
     }
 
-    .cta-block--media-bottom .cta-block__inner { container: cta-block / inline-size; }
-
     .cta-block--media-bottom .cta-block__media > :global(img) {
       display: block;
       width: 100%;
@@ -85,9 +83,13 @@ const { id, eyebrow, title, mediaAtBottom = false, class: className } = Astro.pr
 
     /*
      * Stacked under the copy, the media would span the whole block, so it is
-     * capped. The columns sit side by side from 2 × 440px plus the gap.
+     * capped. The columns sit side by side once the content box fits
+     * 2 × 440px plus the gap: 960px, or 1008px with the page gutters.
+     *
+     * A media query rather than a container query: making the grid a size
+     * container breaks its column sizing in Safari.
      */
-    @container cta-block (width < 960px) {
+    @media (max-width: 1007px) {
       .cta-block--media-bottom .cta-block__media > :global(img) { max-width: 520px; }
     }
   }
