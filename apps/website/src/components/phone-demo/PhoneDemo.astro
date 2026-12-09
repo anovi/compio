@@ -114,10 +114,10 @@ const { id, scenes, label, cropped = false, class: className } = Astro.props
     }
 
     /*
-     * On phones keep only the top half: the frame is cut at half the device's
+     * On narrow screens keep only the top half: the frame is cut at half the device's
      * height and the fade ends right at that cut.
      */
-    @media (max-width: 520px) {
+    @media (max-width: 767px) {
       .phone-demo--cropped .phone-demo__frame {
         height: calc(
           ((var(--phone-demo-device-width) - 2 * var(--phone-demo-bezel)) * 844 / 390 + 2 * var(--phone-demo-bezel))

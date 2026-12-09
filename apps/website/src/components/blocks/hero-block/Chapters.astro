@@ -89,8 +89,8 @@ const { demoId, chapters, label = 'Choose an example' } = Astro.props
 
     [aria-current='true'] .hero-chapters__progress { visibility: visible; }
 
-    /* On phones the demo plays its scenes on its own, without the switcher. */
-    @media (max-width: 520px) {
+    /* On narrow screens the demo plays its scenes on its own, without the switcher. */
+    @media (max-width: 767px) {
       .hero-chapters { display: none; }
     }
 

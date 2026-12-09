@@ -63,10 +63,10 @@ const { id, class: className } = Astro.props
     }
 
     /*
-     * On phones the media moves up under the title: the copy's other items
+     * On narrow screens the media moves up under the title: the copy's other items
      * (such as the call to action) follow below it.
      */
-    @media (max-width: 520px) {
+    @media (max-width: 767px) {
       /* The title and call to action are centred; the media keeps the full width. */
       .hero-block__body {
         --call-to-action-align: center;
@@ -89,13 +89,21 @@ const { id, class: className } = Astro.props
       .hero-block__media { order: 1; }
     }
 
-    /* On wide screens the media sits beside the copy. */
-    @media (min-width: 1200px) {
+    /*
+     * Wherever the chapter switcher shows, the media sits beside the copy, so
+     * the phone plays next to the chapters that control it. The columns share
+     * the width until the copy reaches its full measure.
+     */
+    @media (min-width: 768px) {
       .hero-block__body {
-        grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
         /* The media's top edge lines up with the title's. */
         align-items: start;
       }
+    }
+
+    @media (min-width: 1200px) {
+      .hero-block__body { grid-template-columns: minmax(0, 540px) minmax(0, 1fr); }
     }
   }
 </style>
