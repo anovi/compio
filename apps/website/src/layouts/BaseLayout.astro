@@ -96,7 +96,7 @@ const pageUrl = new URL(Astro.url.pathname, SITE_URL).href
   </head>
   <body>
     <SiteHeader.Root overlay={headerOverlay} quietOver={headerQuietOver}>
-      <SiteHeader.Link href="/docs" current={currentPath === '/docs'}>User manual</SiteHeader.Link>
+      <SiteHeader.Link href="/docs/" current={currentPath === '/docs'}>User manual</SiteHeader.Link>
       {/* Prices page is hidden for now.
       <SiteHeader.Link href="/prices" current={currentPath === '/prices'}>Prices</SiteHeader.Link>
       */}

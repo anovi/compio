@@ -1,7 +1,7 @@
-# Welcome to compio
+# Welcome to Compio
 // Each line is either an expression, a comment, like this line, or a header (starts with #)
 
-# Basic arithmetics
+# Basic arithmetic
 500 - 120 - 85 - 40 - 33
 (85 + 120 + 93) / 3
 
@@ -14,8 +14,9 @@
 
 # Trip budget example
 flight = 320 USD
-hotel = 85 USD * 7
-food = 40 USD * 7
+days = 7
+hotel = 85 USD * days
+food = 40 USD * days
 total trip = flight + hotel + food
 
 // convert to euros

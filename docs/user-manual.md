@@ -339,7 +339,7 @@ Unit names are **case-insensitive** for matching (`usd`, `USD`, `Usd` all work).
 
 ### Supported units
 
-**Currencies** — ISO 4217 codes (e.g. `USD`, `EUR`, `GBP`, `JPY`, `RUB`). Exchange rates are fetched live from the [Frankfurter](https://www.frankfurter.app/) API when you convert between currencies.
+**Currencies** — ISO 4217 codes (e.g. `USD`, `EUR`, `GBP`, `JPY`, `RUB`). Exchange rates are fetched live from the [Frankfurter](https://frankfurter.dev/) API when you convert between currencies.
 
 **Measurement units** — length, mass, volume, time, area, temperature, and more. Examples:
 
@@ -446,4 +446,4 @@ What that means in practice:
 - Installing Compio as an app (PWA) still uses the same browser storage; installation does not back up documents elsewhere.
 - Clearing site data, uninstalling the browser, or using private browsing can remove or isolate stored documents.
 
-Currency conversion between codes (e.g. `10 USD in EUR`) requires a network connection; rates come from the [Frankfurter](https://www.frankfurter.app/) API. But once used exchange rates are cached, it can work offline, though the rates will be outdated.
+Currency conversion between codes (e.g. `10 USD in EUR`) requires a network connection; rates come from the [Frankfurter](https://frankfurter.dev/) API. But once used exchange rates are cached, it can work offline, though the rates will be outdated.

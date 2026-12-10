@@ -100,7 +100,7 @@ After installation, updates are applied automatically in the background when you
 
 ## Limitations
 
-Currency conversion between codes (e.g. `10 USD in EUR`) requires a network connection; rates come from the [Frankfurter](https://www.frankfurter.app/) API. But once used exchange rates are cached, it can work offline, though the rates will be outdated.
+Currency conversion between codes (e.g. `10 USD in EUR`) requires a network connection; rates come from the [Frankfurter](https://frankfurter.dev/) API. But once used exchange rates are cached, it can work offline, though the rates will be outdated.
 
 Other limitations:
 
