@@ -39,13 +39,15 @@ const pageUrl = new URL(Astro.url.pathname, SITE_URL).href
       start at `/`. `/?landing` shows the landing page anyway.
       Display modes are listed explicitly: testing for "not browser" would send
       everyone to the app on browsers without the display-mode media query.
+      `fullscreen` is left out: it also matches a browser tab whose window is
+      in fullscreen, and the manifest never asks for it (`display: standalone`).
       Chrome's "Open in app" moves the open tab into an app window without
       reloading it, so the display mode is also watched after load.
     */}
     <script is:inline define:vars={{ appUrl: APP_URL }}>
       (function () {
         if (location.pathname !== '/' || /[?&]landing\b/.test(location.search)) return;
-        var queries = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay', 'tabbed']
+        var queries = ['standalone', 'minimal-ui', 'window-controls-overlay', 'tabbed']
           .map(function (m) { return matchMedia('(display-mode: ' + m + ')'); });
         function inApp() {
           return navigator.standalone === true ||
