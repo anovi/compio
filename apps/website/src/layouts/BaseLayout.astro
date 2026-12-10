@@ -6,7 +6,7 @@ import SiteFooter from '../components/site-footer/SiteFooter.astro'
 import * as SiteHeader from '../components/site-header'
 import Button from '../components/ui/Button.astro'
 import { versionedIconAsset } from '@compio/brand/icons'
-import { APP_URL, MANIFEST_URL } from '../site'
+import { APP_URL, MANIFEST_URL, OG_IMAGE_URL, SITE_URL } from '../site'
 
 interface Props {
   title: string
@@ -25,6 +25,7 @@ interface Props {
 
 const { title, description, mainClass, variant = 'page', headerOverlay = false, headerQuietOver } = Astro.props
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
+const pageUrl = new URL(Astro.url.pathname, SITE_URL).href
 ---
 
 <!doctype html>
@@ -71,6 +72,22 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
     <meta name="theme-color" content="#fcfcf9" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Compio" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={OG_IMAGE_URL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Compio notebook calculator showing live math with units and named variables" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={OG_IMAGE_URL} />
+    <meta name="twitter:image:alt" content="Compio notebook calculator showing live math with units and named variables" />
     {/* The app at /app/ links to these same files; see docs/icons.md. */}
     <link rel="icon" href={`/${versionedIconAsset('favicon.ico')}`} sizes="48x48" />
     <link rel="icon" href={`/${versionedIconAsset('favicon.svg')}`} sizes="any" type="image/svg+xml" />
