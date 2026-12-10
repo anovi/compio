@@ -64,10 +64,7 @@ fuel used in gal
 cost in USD`
 
 const billExample = `# Dinner with friends
-pizzas = 3 * 14.50 EUR
-drinks = 6 * 4.20 EUR
-dessert = 2 * 7 EUR
-bill = sum()
+bill = 86.40 EUR
 tip = bill * 10%
 per person = (bill + tip) / 4`
 
@@ -81,10 +78,9 @@ eggs = ceil(2 * scale)`
 const featureExamples: ExampleGridItem[] = [
   {
     title: 'Percentages',
-    document: `price = 3 442 EUR
-price - 21%
-price + 15%
-price * 8%`,
+    document: `3 442 EUR - 21%
+3 442 EUR + 15%
+3 442 EUR * 8%`,
     label: 'Interactive Compio notebook taking off, adding and finding a percentage of a price',
   },
   {
@@ -103,11 +99,12 @@ sum()`,
     label: 'Interactive Compio notebook summing the lines above with sum()',
   },
   {
-    title: 'Chained conversions',
-    document: `10 USD + 15 EUR
-100 cm in m in km
-123 123 ms in min`,
-    label: 'Interactive Compio notebook mixing currencies and chaining unit conversions',
+    title: 'Units add up on their own',
+    document: `1 kg - 350 g
+45 min + 2 h
+500 ml + 1.5 l
+10 cm + 1 m`,
+    label: 'Interactive Compio notebook adding and subtracting mixed units of mass, time, volume and length without converting them first',
   },
   {
     title: 'Functions keep units',
@@ -164,7 +161,7 @@ debt per capita = 1 000 000 / 250`,
     />
   </FeatureBlock.Root> -->
 
-  <FeatureBlock.Root class="mt-8" id="units" eyebrow="Units & currencies" title="Convert without breaking your train of thought">
+  <FeatureBlock.Root class="mt-8" id="units" eyebrow="Units & currencies" title="Convert without breaking your flow">
     <FeatureBlock.Grid>
       <FeatureBlock.Item>
         <FeatureBlock.Title>Currencies</FeatureBlock.Title>
@@ -194,12 +191,12 @@ debt per capita = 1 000 000 / 250`,
     <FeatureBlock.Grid>
       <FeatureBlock.Item>
         <FeatureBlock.Title>Split the bill</FeatureBlock.Title>
-        <FeatureBlock.Lead>List what you ordered, total it with sum(), add a tip and divide by the number of people.</FeatureBlock.Lead>
+        <FeatureBlock.Lead>Take the total from the receipt, add a tip and divide it by the number of people.</FeatureBlock.Lead>
         <LiveNotebook
           showBar={false}
           slot="media"
           document={billExample}
-          label="Interactive Compio notebook totalling a dinner bill, adding a 10% tip and splitting it between four people"
+          label="Interactive Compio notebook adding a 10% tip to a dinner bill and splitting it between four people"
         />
       </FeatureBlock.Item>
 
@@ -214,25 +211,25 @@ debt per capita = 1 000 000 / 250`,
         />
       </FeatureBlock.Item>
     </FeatureBlock.Grid>
+  </FeatureBlock.Root>
+
+  <FeatureBlock.Root class="mt-8" id="features" eyebrow="More tricks" title="Small things that save time">
+    <ExampleGrid items={featureExamples} showBar={false} />
 
     <FeatureBlock.Actions>
       <Button href="/docs/" size="lg">Explore all features</Button>
     </FeatureBlock.Actions>
   </FeatureBlock.Root>
 
-  <FeatureBlock.Root class="mt-8" id="features" eyebrow="Featured demonstration" title="A few lines show what it can do">
-    <ExampleGrid items={featureExamples} showBar={false} />
-  </FeatureBlock.Root>
-
-  <CtaBlock.Root class="mt-8 pt-10" id="get" mediaAtBottom eyebrow="Saved calculations" title="Your calculations are always at hand">
-    <CtaBlock.Description>Save the calculations you come back to—budgets, trip plans, invoices, recipes—and reuse the whole setup instead of rebuilding it from scratch.</CtaBlock.Description>
-    <CallToAction class="pt-4" href={APP_URL} note="No account required.">Open Compio &amp; Install</CallToAction>
+  <CtaBlock.Root class="mt-8 pt-8" id="get" mediaAtBottom eyebrow="Saved notebooks" title="Pick up where you left off">
+    <CtaBlock.Description>Keep and reuse budgets, trip plans, invoices and recipes. Just change a number instead of starting over.</CtaBlock.Description>
+    <CallToAction class="pt-4" href={APP_URL}>Open Compio</CallToAction>
     <Image
       slot="media"
       src={savedCalculationsPhone}
       alt="Compio on a phone listing saved calculations: 50 EUR to RSD, Trip planning, Cheesecake, kilometer to mile and Freelance invoice"
       widths={[480, savedCalculationsPhone.width]}
-      sizes="(max-width: 1007px) min(100vw, 520px), 600px"
+      sizes="(max-width: 1007px) min(100vw, 520px), 500px"
     />
   </CtaBlock.Root>
 </BaseLayout>

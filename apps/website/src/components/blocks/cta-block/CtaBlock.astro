@@ -64,7 +64,7 @@ const { id, eyebrow, title, mediaAtBottom = false, class: className } = Astro.pr
      * The copy keeps the padding, so it stays centred between the edges.
      */
     .cta-block--media-bottom {
-      --cta-block-padding-bottom: var(--website-space-10);
+      --cta-block-padding-bottom: var(--website-space-8);
 
       padding-bottom: var(--cta-block-padding-bottom);
     }
@@ -91,6 +91,11 @@ const { id, eyebrow, title, mediaAtBottom = false, class: className } = Astro.pr
      */
     @media (max-width: 1007px) {
       .cta-block--media-bottom .cta-block__media > :global(img) { max-width: 520px; }
+    }
+
+    /* Side by side, the media sets the block's height; a smaller cap keeps it from towering over the copy. */
+    @media (min-width: 1008px) {
+      .cta-block--media-bottom .cta-block__media > :global(img) { max-width: 500px; }
     }
   }
 </style>
