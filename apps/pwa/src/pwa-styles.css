@@ -137,11 +137,18 @@ body {
     padding: 0;
     background: transparent;
     border: none;
+    color: var(--icon-color);
     cursor: pointer;
 
-    img {
+    svg {
+      display: block;
+      margin: auto;
       width: 16px;
       height: 16px;
+    }
+
+    &:hover {
+      color: var(--text-primary);
     }
 
     @media (min-width: 641px) {
@@ -153,7 +160,7 @@ body {
         background: var(--surface-1);
       }
 
-      img {
+      svg {
         width: 14px;
         height: 14px;
       }
