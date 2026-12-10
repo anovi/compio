@@ -64,10 +64,29 @@ body {
     &.hidden {
       display: none;
     }
+
+    /*
+     * Desktop: a compact floating card centred above the bottom edge instead
+     * of a full-width bar.
+     */
+    @media (min-width: 641px) {
+      left: 50%;
+      right: auto;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100% - 32px);
+      min-height: 0;
+      padding: 10px 6px 10px 16px;
+      gap: 8px;
+      border: 1px solid var(--border-2);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 12px rgb(0 0 0 / 6%);
+    }
   }
 
   .install-pwa-sheet-text {
-    /* Fills the free space, so the text stays next to the button and dismiss sits on the right. */
+    /* On phones, fills the free space so the button and dismiss sit on the right. */
     flex: 1;
     margin: 0;
     line-height: 1.4;
@@ -123,6 +142,21 @@ body {
     img {
       width: 16px;
       height: 16px;
+    }
+
+    @media (min-width: 641px) {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+
+      &:hover {
+        background: var(--surface-1);
+      }
+
+      img {
+        width: 14px;
+        height: 14px;
+      }
     }
   }
 }
