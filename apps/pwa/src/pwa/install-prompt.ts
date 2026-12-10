@@ -17,6 +17,12 @@ declare global {
 let deferredPrompt: BeforeInstallPromptEvent | null =
   window.__compioDeferredInstallPrompt ?? null
 
+/**
+ * Browsers without an install API, where Install shows the manual
+ * “Add to Home Screen” instructions instead: iOS.
+ */
+let manualInstall = isIOSDevice()
+
 
 const INSTALL_STATUS_KEY = 'installation';
 type InstallPropValues = 'dismissed' | 'installed';
@@ -77,7 +83,7 @@ export function isStandaloneApp(): boolean {
 }
 
 export function isInstallPromptAvailable(): boolean {
-  return !isStandaloneApp() && (deferredPrompt !== null || isIOSDevice())
+  return !isStandaloneApp() && (deferredPrompt !== null || manualInstall)
 }
 
 export function onInstallAvailabilityChange(listener: () => void): () => void {
@@ -93,13 +99,22 @@ export function onInstallAvailabilityChange(listener: () => void): () => void {
 export function triggerInstallPrompt(): void {
   if (isStandaloneApp()) return
   if (!deferredPrompt) {
-    if (isIOSDevice()) invokeInstallOverlayInstruction()
+    if (manualInstall) invokeInstallOverlayInstruction()
     return
   }
   void deferredPrompt.prompt().then(() => deferredPrompt!.userChoice).then((result) => {
     setInstallStatus(result.outcome === 'accepted' ? 'installed' : 'dismissed');
     clearDeferredPrompt()
   })
+}
+
+/**
+ * Dev only: treat this browser as one without an install API, so Install opens
+ * the manual instructions (for trying them out in desktop Safari).
+ */
+export function simulateManualInstall(): void {
+  manualInstall = true
+  notifyAvailabilityChange()
 }
 
 /** Fixed “Install as app” control; shown only when the browser offers install. */

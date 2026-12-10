@@ -43,80 +43,108 @@ body {
 =        Installation button and prompt       =
 =============================================*/
 
-.install-pwa-sheet {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  z-index: var(--z-layer-floating);
-  margin: 0;
-  /* padding-right: max(1rem, env(safe-area-inset-right, 0px)); */
-  /* padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); */
-  padding-right: calc(var(--side-padding) - 12px);
-  padding-left: var(--side-padding);
-  border: none;
-  background: var(--background);
-  min-height: 48px;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  border-top: 1px solid color-mix(in srgb, var(--text-primary) 10%, var(--background));
-  &.hidden {
-    display: none;
+@layer components {
+  .install-pwa-sheet {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: var(--z-layer-floating);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    margin: 0;
+    padding-left: var(--side-padding);
+    padding-right: calc(var(--side-padding) - 12px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid color-mix(in srgb, var(--text-primary) 10%, var(--background));
+    background: var(--background);
+    /* Buttons inherit this through normalize.css's `font-size: 100%`. */
+    font-size: 0.875rem;
+
+    &.hidden {
+      display: none;
+    }
+  }
+
+  .install-pwa-sheet-text {
+    /* Fills the free space, so the text stays next to the button and dismiss sits on the right. */
+    flex: 1;
+    margin: 0;
+    line-height: 1.4;
+    color: var(--text-primary);
+  }
+
+  /* Small pill in the accent colour, like the website's buttons. */
+  .pwa-install-link {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    height: 32px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--button-bg);
+    color: var(--button-fg);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 200ms ease;
+
+    &:hover {
+      background: var(--button-hover-bg);
+      color: var(--button-hover-fg);
+    }
+
+    &:active {
+      background: var(--button-active-bg);
+      color: var(--button-active-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .install-pwa-sheet-close {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
   }
 }
 
-.install-pwa-sheet-close {
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-  border: none;
-  img {
-    width: 16px;
-    height: 16px;
-  }
-}
+@layer components {
+  .install-pwa-wrapper {
+    position: absolute;
+    inset: 0;
+    z-index: 9999;
+    padding: var(--side-padding);
+    /* Keeps the Close button above the home indicator once scrolled to the end. */
+    padding-bottom: max(var(--side-padding), env(safe-area-inset-bottom, 0px));
+    background: var(--background);
+    color: var(--text-primary);
+    /* The instructions can be taller than short screens and landscape phones. */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 
-.pwa-install-link {
-  /* position: fixed; */
-  right: max(1rem, env(safe-area-inset-right, 0px));
-  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
-  z-index: var(--z-layer-floating);
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--text-secondary);
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.pwa-install-link:hover {
-  color: var(--text-primary);
-}
-
-.pwa-install-link[hidden] {
-  display: none;
-}
-
-.install-pwa-wrapper {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--background);
-  color: var(--text-primary);
-  z-index: 9999;
-  padding: var(--side-padding);
-
-  H2 {
-    text-align: center;
+    h2 {
+      text-align: center;
+    }
   }
 }
 

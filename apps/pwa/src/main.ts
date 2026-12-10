@@ -30,7 +30,17 @@ if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('hue'
 }
 
 registerServiceWorker()
-mountInstallPromptButton()
+
+// Dev-only: show the install bar, which browsers never offer without the
+// service worker. Opt-in: open the app with `?install` in the URL.
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('install')) {
+  const { resetInstallStatus, fireFakeInstallPrompt } = await import('./dev/fake-install-prompt')
+  resetInstallStatus()
+  mountInstallPromptButton()
+  fireFakeInstallPrompt()
+} else {
+  mountInstallPromptButton()
+}
 
 void initializeRatesStore()
 

@@ -39,19 +39,24 @@
         window.__compioDeferredInstallPrompt = null;
       });
     </script>
-    <link rel="icon" href="__ICON_URL(favicon.ico)__" sizes="48x48" />
-    <link rel="icon" href="__ICON_URL(favicon.svg)__" sizes="any" type="image/svg+xml" />
+    <!--
+      `vite-ignore` keeps Vite's dev server from rewriting URLs that still hold
+      a placeholder (vite.config.ts fills them in later); it would prefix them
+      with `/app/` a second time. Vite removes the attribute.
+    -->
+    <link vite-ignore rel="icon" href="__ICON_URL(favicon.ico)__" sizes="48x48" />
+    <link vite-ignore rel="icon" href="__ICON_URL(favicon.svg)__" sizes="any" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/assets/normalize.css" />
     <link rel="stylesheet" href="/src/pwa-styles.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, interactive-widget=resizes-content, user-scalable=no">
     <meta name="description" content="Write math line by line, assign variables, convert units and currencies, and see results update instantly — works offline when installed" />
-    <link rel="canonical" href="__CALCULUS_SITE_URL__/" />
+    <link vite-ignore rel="canonical" href="__CALCULUS_SITE_URL__/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Compio" />
     <meta property="og:title" content="Compio — live notebook calculator" />
     <meta property="og:description" content="Write math line by line, assign variables, convert units and currencies, and see results update instantly — works offline when installed" />
-    <meta property="og:url" content="__CALCULUS_SITE_URL__/" />
-    <meta property="og:image" content="__CALCULUS_SITE_URL__/og-image.png" />
+    <meta vite-ignore property="og:url" content="__CALCULUS_SITE_URL__/" />
+    <meta vite-ignore property="og:image" content="__CALCULUS_SITE_URL__/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Compio notebook calculator showing live math with units and named variables" />
@@ -59,9 +64,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Compio — live notebook calculator" />
     <meta name="twitter:description" content="Write math line by line, assign variables, convert units and currencies, and see results update instantly — works offline when installed" />
-    <meta name="twitter:image" content="__CALCULUS_SITE_URL__/og-image.png" />
+    <meta vite-ignore name="twitter:image" content="__CALCULUS_SITE_URL__/og-image.png" />
     <meta name="twitter:image:alt" content="Compio notebook calculator showing live math with units and named variables" />
-    <link rel="apple-touch-icon" href="__ICON_URL(apple-touch-icon-180x180.png)__" />
+    <link vite-ignore rel="apple-touch-icon" href="__ICON_URL(apple-touch-icon-180x180.png)__" />
     <title>Compio — live notebook calculator</title>
   </head>
   <body>
@@ -80,29 +85,30 @@
     <template id="install-pwa-dialog-template">
       <div class="install-pwa-wrapper">
         <div class="install-pwa-image">
-          <img src="__APP_BASE__icons/add-to-home-screen.svg" style="width: 70vw; text-align: center;">
+          <img vite-ignore src="__APP_BASE__icons/add-to-home-screen.svg" style="width: 70vw; text-align: center;">
         </div>
         <h2>Add Compio to your Home Screen</h2>
         <p>Install for offline access and a more native app experience.</p>
         <ol>
-          <li>Tap <span class="install-pwa-action"><img src="__APP_BASE__icons/share.svg"></span> share in your browser</li>
-          <li>Select <span class="install-pwa-action"><img src="__APP_BASE__icons/plus-app.svg"> Add to Home Screen</span></li>
+          <li>Tap <span class="install-pwa-action"><img vite-ignore src="__APP_BASE__icons/share.svg"></span> share in your browser</li>
+          <li>Select <span class="install-pwa-action"><img vite-ignore src="__APP_BASE__icons/plus-app.svg"> Add to Home Screen</span></li>
         </ol>
-        <p class="install-pwa-note">
+        <!-- <p class="install-pwa-note">
           Already added? Open Compio from your Home Screen. Adding it again creates
           a separate copy with its own documents. Documents created here in the
           browser won’t appear in the installed app.
-        </p>
+        </p> -->
         <button id="install-pwa-close" class="primary install-pwa-close">Close</button> 
       </div>
     </template>
 
     <template id="install-pwa-sheet-template">
       <div class="install-pwa-sheet">
-        <button id="pwa-install-link" class="pwa-install-link">Install as app for better experience</button> 
-        <button id="install-pwa-sheet-close" class="install-pwa-sheet-close">
-          <img src="__APP_BASE__icons/xmark.svg">
-        </button> 
+        <button type="button" id="pwa-install-link" class="pwa-install-link">Install</button>
+        <p class="install-pwa-sheet-text">Install Compio as an app for a better experience</p>
+        <button type="button" id="install-pwa-sheet-close" class="install-pwa-sheet-close" aria-label="Dismiss">
+          <img vite-ignore src="__APP_BASE__icons/xmark.svg" alt="">
+        </button>
       </div>
     </template>
 
