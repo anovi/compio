@@ -67,6 +67,17 @@ const pageUrl = new URL(Astro.url.pathname, SITE_URL).href
         });
       })();
     </script>
+    {/* Google Tag Manager. Production builds only, so local development isn't tracked. */}
+    {import.meta.env.PROD && (
+      <Fragment>
+        <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-K6VH3B4Q"></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+        </script>
+      </Fragment>
+    )}
     <!-- Fix the cascade layer order before any bundled stylesheet can declare a layer first. -->
     <style is:inline>@layer theme, base, components, utilities;</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
