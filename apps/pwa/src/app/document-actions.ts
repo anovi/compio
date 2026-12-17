@@ -7,6 +7,8 @@ export type DocumentActions = {
   listForDrawer(): Promise<DrawerDocument[]>
   open(id: string): Promise<void>
   create(): Promise<void>
+  /** Shows the most recent document, or a new empty one if there is none. */
+  openLatestOrNew(): Promise<void>
   setupHashNavigation(): void
 }
 
@@ -19,6 +21,8 @@ export function createDocumentActions(ctx: AppContext): DocumentActions {
     },
 
     async open(id) {
+      // Save typing in the current document before switching away from it.
+      await ctx.ui.persistence?.flush()
       const doc = await ctx.session.openDocument(id)
       ctx.ui.editor?.setDocument(doc.content)
       if (!isMobileDevice()) ctx.ui.editor?.view.focus()
@@ -33,6 +37,7 @@ export function createDocumentActions(ctx: AppContext): DocumentActions {
       if (mobile) editor?.view.contentDOM.blur()
 
       try {
+        await ctx.ui.persistence?.flush()
         const doc = await ctx.session.createAndOpenDocument()
         editor?.setDocument(doc.content)
       } catch (error) {
@@ -42,6 +47,16 @@ export function createDocumentActions(ctx: AppContext): DocumentActions {
       ctx.ui.drawer?.close()
       sheet?.discard()
       if (!mobile) editor?.view.focus()
+    },
+
+    async openLatestOrNew() {
+      const [latest] = await ctx.session.listDocuments()
+      if (latest) {
+        await this.open(latest.id)
+        return
+      }
+      const doc = await ctx.session.createAndOpenDocument('')
+      ctx.ui.editor?.setDocument(doc.content)
     },
 
     setupHashNavigation() {

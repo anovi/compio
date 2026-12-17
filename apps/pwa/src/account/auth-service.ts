@@ -136,6 +136,11 @@ export class AuthService {
     this.setState({ status: 'signed-out' })
   }
 
+  /** The Supabase client, loading supabase-js if needed. */
+  getClient(): Promise<SupabaseClient> {
+    return this.client()
+  }
+
   private client(): Promise<SupabaseClient> {
     if (!this.clientPromise) {
       const promise = this.createClient()

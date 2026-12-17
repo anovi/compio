@@ -4,13 +4,29 @@ export type DocumentRecord = {
   title?: string
   createdAt: number
   updatedAt: number
+  // Sync state (docs/accounts-and-sync-proposal.md §5.3). Records saved before
+  // sync existed have none of these: they read as never synced and dirty.
+  /** Server revision this content is based on; null or missing = never synced. */
+  syncedRevision?: number | null
+  /** Has local changes not pushed yet. Missing = dirty. */
+  dirty?: boolean
+  /** Deleted here; the tombstone stays until the deletion is pushed. */
+  deletedAt?: number | null
 }
+
+/**
+ * Called inside one read-write transaction with the stored record (or null).
+ * Return the record to store, `null` to delete it, or `undefined` to leave it.
+ */
+export type DocumentUpdater = (current: DocumentRecord | null) => DocumentRecord | null | undefined
 
 export interface DocumentStorage {
   getDocument(id: string): Promise<DocumentRecord | null>
   putDocument(document: DocumentRecord): Promise<void>
   listDocuments(): Promise<DocumentRecord[]>
   deleteDocument(id: string): Promise<void>
+  /** Atomic read-modify-write of one record. Resolves to what is stored afterwards. */
+  updateDocument(id: string, updater: DocumentUpdater): Promise<DocumentRecord | null>
   getMeta(key: string): Promise<string | null>
   setMeta(key: string, value: string): Promise<void>
 }
@@ -93,6 +109,32 @@ export function createIndexedDbDocumentStorage(): DocumentStorage {
       await withStore(DOCUMENTS_STORE, 'readwrite', async (store) => {
         await promisifyRequest(store.delete(id))
       })
+    },
+    async updateDocument(id, updater) {
+      return withStore(DOCUMENTS_STORE, 'readwrite', (store) =>
+        // Plain callbacks, so the transaction can't commit between the read and the write.
+        new Promise<DocumentRecord | null>((resolve, reject) => {
+          const read = store.get(id)
+          read.onerror = () => reject(read.error ?? new Error('IndexedDB request failed'))
+          read.onsuccess = () => {
+            const current = (read.result as DocumentRecord | undefined) ?? null
+            let next: DocumentRecord | null | undefined
+            try {
+              next = updater(current)
+            } catch (error) {
+              reject(error)
+              return
+            }
+            if (next === undefined) {
+              resolve(current)
+              return
+            }
+            const write = next === null ? store.delete(id) : store.put(next)
+            write.onerror = () => reject(write.error ?? new Error('IndexedDB request failed'))
+            write.onsuccess = () => resolve(next)
+          }
+        }),
+      )
     },
     async getMeta(key) {
       return withStore(META_STORE, 'readonly', async (store) => {

@@ -85,6 +85,11 @@ export class DocumentDrawer {
     this.setOpen(false)
   }
 
+  /** Re-reads the list if the drawer is open (e.g. after a sync). */
+  refresh(): void {
+    if (this.isOpen) void this.loadAndRender()
+  }
+
   toggle(): void {
     this.setOpen(!this.isOpen)
   }

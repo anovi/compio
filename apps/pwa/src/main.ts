@@ -3,8 +3,8 @@ import { initializeRatesStore } from '@compio/calculator'
 import '@compio/editor/styles.css'
 import '@compio/web-ui/styles.css'
 
-import { AuthService, consumeAuthCallback, mountAccountPanel } from './account'
-import { mountApp } from './app'
+import { AccountSync, AuthService, consumeAuthCallback, mountAccountPanel } from './account'
+import { mountApp, type AppContext } from './app'
 import { mountInstallPromptButton } from './pwa'
 
 const root = document.querySelector<HTMLDivElement>('#editor')
@@ -27,9 +27,9 @@ const authCallback = consumeAuthCallback()
 // touch listener exists on the page.
 document.addEventListener('touchstart', () => {}, { passive: true })
 
-await mountApp(root)
+const ctx = await mountApp(root)
 
-mountAccount()
+mountAccount(ctx)
 
 // Dev-only colour playground, opt-in: open the app with `?hue` in the URL.
 if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('hue')) {
@@ -51,12 +51,13 @@ if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('inst
 
 void initializeRatesStore()
 
-/** The sign-in area at the bottom of the document drawer. */
-function mountAccount(): void {
+/** Sign-in (at the bottom of the document drawer) and document sync. */
+function mountAccount(ctx: AppContext): void {
   const container = document.querySelector<HTMLElement>('#documents-account')
   if (!container) throw new Error('#documents-account missing')
   const auth = new AuthService()
-  mountAccountPanel(container, auth)
+  const sync = new AccountSync(auth, ctx)
+  mountAccountPanel(container, auth, sync)
   void auth.initialize(authCallback)
 }
 

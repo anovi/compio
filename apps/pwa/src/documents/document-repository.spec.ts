@@ -1,39 +1,31 @@
 import assert from 'node:assert'
 import { buildDocumentTitle, DocumentRepository, isQuotaExceededError } from './document-repository'
-import type { DocumentRecord, DocumentStorage } from './storage'
+import { MemoryDocumentStorage } from './memory-storage'
+import type { DocumentRecord } from './storage'
 
-class FakeStorage implements DocumentStorage {
-  public readonly docs = new Map<string, DocumentRecord>()
-  public readonly meta = new Map<string, string>()
+/** Fails the next `failPutsLeft` writes, to exercise quota handling. */
+class FakeStorage extends MemoryDocumentStorage {
   public failPutsLeft = 0
   public failWith: unknown = new DOMException('full', 'QuotaExceededError')
 
-  async getDocument(id: string): Promise<DocumentRecord | null> {
-    return this.docs.get(id) ?? null
-  }
-
-  async putDocument(document: DocumentRecord): Promise<void> {
+  private failIfAsked(): void {
     if (this.failPutsLeft > 0) {
       this.failPutsLeft -= 1
       throw this.failWith
     }
-    this.docs.set(document.id, { ...document })
   }
 
-  async listDocuments(): Promise<DocumentRecord[]> {
-    return [...this.docs.values()].map((doc) => ({ ...doc }))
+  override async putDocument(document: DocumentRecord): Promise<void> {
+    this.failIfAsked()
+    await super.putDocument(document)
   }
 
-  async deleteDocument(id: string): Promise<void> {
-    this.docs.delete(id)
-  }
-
-  async getMeta(key: string): Promise<string | null> {
-    return this.meta.get(key) ?? null
-  }
-
-  async setMeta(key: string, value: string): Promise<void> {
-    this.meta.set(key, value)
+  override async updateDocument(
+    id: string,
+    updater: (current: DocumentRecord | null) => DocumentRecord | null | undefined,
+  ): Promise<DocumentRecord | null> {
+    this.failIfAsked()
+    return super.updateDocument(id, updater)
   }
 }
 

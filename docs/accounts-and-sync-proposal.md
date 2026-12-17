@@ -249,32 +249,53 @@ The engine lives in `apps/pwa/src/sync/` as plain TypeScript behind two interfac
 
 A conflict means the document changed both here and on the server since this device last synced. Rule:
 
-> **The local version keeps the document ID. The remote version is saved as a new document named `<title> (conflicted copy <yyyy-mm-dd hh:mm>)`.**
+> **The first sync keeps the document ID. The server version (R) stays the original document. The local version (L) moves to a new document whose text starts with a comment line explaining the conflict.**
+
+This matches what Dropbox and Google Drive do: the version that reached the server first is never pushed aside by a later one.
 
 Steps:
 
 1. Fetch R's content. If it equals L's content, it isn't a real conflict: set `L.syncedRevision = R.revision` and mark clean.
-2. Otherwise create a new local document with a fresh UUID, R's content prefixed with a title line, and `dirty: true`. It is pushed as a new document in the same run.
-3. Set `L.syncedRevision = R.revision` (L is now "based on" the latest server state). L stays dirty and is pushed over R.
+2. Otherwise create a new local document with a fresh UUID, `syncedRevision: null` and `dirty: true`. Its content is L's content with this line prepended:
 
-Why the local version keeps the ID:
+   ```
+   // Conflicted copy, 2026-12-17 14:32. Another device saved a different version first; it is in the original document.
+   ```
 
-* The editor never has its text swapped out while the user is typing. The document on screen is always the one being edited.
-* Hash links (`#doc=<id>`) on this device keep pointing at what the user expects.
-* Other devices get the local version as an ordinary clean update, and the conflicted copy as a new document. Every device converges.
+   The copy is pushed as a new document in the same run.
+3. Overwrite the original local record with R (content and `syncedRevision = R.revision`), clean. If R is a tombstone, see the deletion rules below.
 
-**Remote deleted, local edited:** the edit wins. Push L with base = R.revision, which clears the tombstone. A deleted document coming back is a better failure than losing edits.
+Why a comment line rather than a stored flag:
+
+* `//` lines are comments in the calculator grammar, so the line doesn't affect any results.
+* The drawer title is the first non-empty line (`buildDocumentTitle`), so the copy shows up in the list as "// Conflicted copy, 2026-12-17 14:32…" without any new UI or schema field.
+* It cleans itself up. When the user decides the copy is the right version, they delete that line (and the original, if they like), and it becomes an ordinary document. There is no flag left behind.
+* Nothing extra to sync: the marker is part of the content.
+
+Every device converges. The device that detected the conflict pushes the copy as a new document, and other devices download it as an ordinary new document. The original stays at R everywhere.
+
+If the copy itself later conflicts, it gets another such line. That is rare and harmless.
+
+**Remote deleted, local edited:** the edit wins. Push L under the original ID with base = R.revision, which clears the tombstone. No copy is needed because there is no other version to keep. A deleted document coming back is a better failure than losing edits.
 
 **Local deleted, remote edited:** the remote edit wins. Drop the local tombstone and download R. Same principle: edits beat deletes.
 
 ### 7.4 Updating the open document
 
-If step 2e overwrites the document that's open in the editor (local was clean):
+**Remote update, no local edits.** If step 2e overwrites the document that's open in the editor (local was clean):
 
 * Replace the editor contents with a CodeMirror transaction that keeps the selection as close as possible, clamped to the new length.
 * Don't record it as a user change, so it doesn't re-trigger a save. Also exclude it from undo history (the `addToHistory: false` annotation).
 
 Because the open document only takes remote content when it has no unsynced local edits, this can't overwrite anything the user typed.
+
+**Conflict on the open document.** The user's text must not disappear from under them, so the editor follows the copy:
+
+* Switch the active document to the copy's ID (`#doc=` changes; `lastOpenDocumentId` updates). The editor keeps its contents, so the user keeps typing in the same text.
+* Insert the conflict comment line at the top with a CodeMirror transaction. Positions are mapped through the change, so the cursor stays on the same text. Leave it out of undo history.
+* Any keystrokes typed between reading L and switching are saved to the copy, not the original. The switch and the write of the copy happen before the next debounced save.
+
+The original document now holds R and is one tap away in the drawer.
 
 ### 7.5 Edits that happen during a sync
 
@@ -322,7 +343,7 @@ Edge cases:
 **Signed in.**
 
 * An account row in the drawer footer: avatar or initial, email, and a sync status line ("Synced · 2 min ago", "Syncing…", "Offline, changes saved on this device", "Sync error · Retry").
-* Conflicted copies appear as normal documents. Their title suffix explains what happened, so no modal is needed.
+* Conflicted copies appear as normal documents. Their first line is the `// Conflicted copy, …` comment, which also becomes their title in the drawer, so no modal is needed.
 * Account sheet: sign out, delete account.
 
 Styling follows the repo's cascade-layer rules: new components in the `components` layer, and tokens from `theme`.
@@ -370,7 +391,8 @@ supabase/
 ## 13. Test scenarios (sync-engine specs)
 
 * First sign-in uploads N anonymous documents with the same IDs, and they come back identical on a second device.
-* Edit on A and sync, then edit on B without syncing, then sync B: B keeps its version under the ID, A's version becomes a conflicted copy, and both devices end up with both.
+* Edit on A and sync, then edit on B without syncing, then sync B: the original ID keeps A's version, B's version becomes a new document starting with the `// Conflicted copy` line, and both devices end up with both.
+* The same conflict while the document is open on B: B's editor switches to the copy without losing text or cursor position, and typing continues in the copy.
 * Identical concurrent edits produce no conflict copy.
 * Delete on A while editing on B: the document survives with B's content.
 * Edit on A while deleting on B: the document survives with A's content.

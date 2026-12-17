@@ -3,12 +3,14 @@ import { syncInstallPromptButtonWithBottomToolbar } from '../pwa'
 import { emptyEditorPlaceholder } from '../templates'
 import { createDocumentControlsPanel } from '../document-controls-panel'
 import { DocumentDrawer } from '../drawer'
-import { createAppContext } from './app-context'
+import { createAppContext, type AppContext } from './app-context'
 import { exposeConsoleApi } from './console-api'
-import { createPersistDocumentExtension } from './persist-document'
+import { createDocumentPersistence } from './persist-document'
 
-export async function mountApp(root: HTMLElement): Promise<void> {
+export async function mountApp(root: HTMLElement): Promise<AppContext> {
   const { ctx, initialDocument } = await createAppContext()
+  const persistence = createDocumentPersistence(ctx)
+  ctx.ui.persistence = persistence
 
   const controlsPanel = createDocumentControlsPanel(ctx)
 
@@ -23,7 +25,7 @@ export async function mountApp(root: HTMLElement): Promise<void> {
     extraExtensions: [
       ...emptyEditorPlaceholder(),
       controlsPanel.extensions,
-      createPersistDocumentExtension(ctx),
+      persistence.extension,
     ],
   })
 
@@ -36,4 +38,5 @@ export async function mountApp(root: HTMLElement): Promise<void> {
   })
 
   ctx.documents.setupHashNavigation()
+  return ctx
 }
