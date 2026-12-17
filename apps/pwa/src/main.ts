@@ -3,6 +3,7 @@ import { initializeRatesStore } from '@compio/calculator'
 import '@compio/editor/styles.css'
 import '@compio/web-ui/styles.css'
 
+import { AuthService, consumeAuthCallback, mountAccountPanel } from './account'
 import { mountApp } from './app'
 import { mountInstallPromptButton } from './pwa'
 
@@ -18,11 +19,17 @@ if (!window.location.pathname.startsWith('/app/')) {
   history.replaceState(null, '', `/app/${window.location.hash}`)
 }
 
+// Coming back from Google sign-in: clean the URL and restore the document
+// hash before the app reads it.
+const authCallback = consumeAuthCallback()
+
 // iOS Safari only applies :active (press states in menus and lists) when a
 // touch listener exists on the page.
 document.addEventListener('touchstart', () => {}, { passive: true })
 
 await mountApp(root)
+
+mountAccount()
 
 // Dev-only colour playground, opt-in: open the app with `?hue` in the URL.
 if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('hue')) {
@@ -43,6 +50,15 @@ if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('inst
 }
 
 void initializeRatesStore()
+
+/** The sign-in area at the bottom of the document drawer. */
+function mountAccount(): void {
+  const container = document.querySelector<HTMLElement>('#documents-account')
+  if (!container) throw new Error('#documents-account missing')
+  const auth = new AuthService()
+  mountAccountPanel(container, auth)
+  void auth.initialize(authCallback)
+}
 
 /**
  * Registers the origin's single service worker. It lives at `/sw.js` with

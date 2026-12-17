@@ -6,7 +6,8 @@ Status: Draft · Date: 2026-12-16
 
 Add optional accounts to the PWA so that a user's documents are backed up and available on every device they sign in on.
 
-* **Auth + database: [Supabase](https://supabase.com)** (hosted Postgres + Supabase Auth). It handles Google sign-in out of the box. Apple or Facebook can be added later with configuration only. Row Level Security (RLS) enforces ownership in the database itself, and everything is managed from one dashboard.
+**Auth + database: [Supabase](https://supabase.com)** (hosted Postgres + Supabase Auth). It handles Google sign-in out of the box. Apple or Facebook can be added later with configuration only. Row Level Security (RLS) enforces ownership in the database itself, and everything is managed from one dashboard.
+
 * **The app stays local-first.** IndexedDB remains the source the editor reads and writes. Sync is a background process that reconciles IndexedDB with the server. The app keeps working offline and without an account, exactly as today.
 * **Client-generated IDs are kept.** Today's `crypto.randomUUID()` IDs become the server IDs. The server key is `(user_id, id)`, so one user's document ID can never collide with or reveal another user's.
 * **Conflicts never lose data.** If the same document was edited on two devices since the last sync, both versions survive and one becomes a *conflicted copy*. No merging.

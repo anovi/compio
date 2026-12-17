@@ -21,6 +21,7 @@
     "dev:website": "npm run build --workspace=@compio/calculator && npm run build --workspace=@compio/web-ui && npm run build --workspace=@compio/editor && npm run dev --workspace=@compio/website",
     "preview": "npm run build && node deploy/assemble.mjs && wrangler dev --config deploy/wrangler.jsonc",
     "preview:website": "npm run preview --workspace=@compio/website",
+    "deploy:preview": "npm run build && node deploy/assemble.mjs && wrangler versions upload --config deploy/wrangler.jsonc --preview-alias accounts",
     "deploy": "npm run build && node deploy/assemble.mjs && wrangler deploy --config deploy/wrangler.jsonc"
   },
   "devDependencies": {

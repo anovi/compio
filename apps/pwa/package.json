@@ -10,12 +10,13 @@
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
+    "@codemirror/state": "^6.6.0",
+    "@codemirror/view": "^6.42.1",
     "@compio/brand": "*",
     "@compio/calculator": "*",
     "@compio/editor": "*",
     "@compio/web-ui": "*",
-    "@codemirror/state": "^6.6.0",
-    "@codemirror/view": "^6.42.1",
+    "@supabase/supabase-js": "2.120.1",
     "codemirror": "6.0.2",
     "workbox-window": "7.4.1"
   },
